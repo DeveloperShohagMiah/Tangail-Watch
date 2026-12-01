@@ -67,7 +67,7 @@ export function FormImageUpload({ name = 'images', label = t("Photos"), descript
                 addFiles(event.dataTransfer.files);
               }}
               className={cn(
-                'flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center transition-colors',
+                'flex flex-col items-center justify-center gap-2 rounded-md border border-dashed p-6 text-center transition-colors',
                 dragging ? 'border-primary bg-primary/5' : 'border-border bg-muted/30',
                 error && 'border-destructive',
               )}

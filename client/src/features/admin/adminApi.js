@@ -55,6 +55,10 @@ export const adminApi = api.injectEndpoints({
       query: (params) => `/admin/users${toQueryString(params)}`,
       providesTags: ['AdminUser'],
     }),
+    createAdminUser: builder.mutation({
+      query: (body) => ({ url: '/admin/users', method: 'POST', body }),
+      invalidatesTags: ['AdminUser', 'User', 'Stats'],
+    }),
     getAdminUser: builder.query({
       query: (id) => `/admin/users/${id}`,
       providesTags: (_result, _error, id) => [{ type: 'AdminUser', id }],
@@ -98,6 +102,7 @@ export const {
   useUpdateAdminReportMutation,
   useDeleteAdminReportMutation,
   useGetAdminUsersQuery,
+  useCreateAdminUserMutation,
   useGetAdminUserQuery,
   useUpdateUserRoleMutation,
   useUpdateUserStatusMutation,

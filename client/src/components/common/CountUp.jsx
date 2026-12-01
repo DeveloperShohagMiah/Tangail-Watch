@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
+import { useLanguage } from '@/hooks/useLanguage.js';
 
 export function CountUp({ value = 0, duration = 1.6, suffix = '', prefix = '', className }) {
+  const { locale } = useLanguage();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-40px' });
   const [display, setDisplay] = useState(0);
@@ -25,7 +27,7 @@ export function CountUp({ value = 0, duration = 1.6, suffix = '', prefix = '', c
 
   return (
     <span ref={ref} className={className}>
-      {prefix}{display}{suffix}
+      {prefix}{new Intl.NumberFormat(locale).format(display)}{suffix}
     </span>
   );
 }

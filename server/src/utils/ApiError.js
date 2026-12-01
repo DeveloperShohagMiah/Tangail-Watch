@@ -29,4 +29,12 @@ export class ApiError extends Error {
   static payloadTooLarge(message = 'Payload too large') {
     return new ApiError(413, message);
   }
+
+  static serviceUnavailable(message = 'Service temporarily unavailable') {
+    return new ApiError(503, message);
+  }
+
+  static badGateway(message = 'Upstream service failed') {
+    return new ApiError(502, message);
+  }
 }

@@ -28,7 +28,7 @@ export default function DateField({ id, value = '', onChange, className }) {
           id={id}
           type="button"
           className={cn(
-            'flex h-10 w-full min-w-0 items-center justify-between gap-1.5 rounded-xl border border-border/70 bg-card/80 px-2.5 text-left text-xs font-medium shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-all duration-200 sm:text-sm sm:px-3.5',
+            'flex h-10 w-full min-w-0 items-center justify-between gap-1.5 rounded-md border border-border/70 bg-card/80 px-2.5 text-left text-xs font-medium shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-all duration-200 sm:text-sm sm:px-3.5',
             'hover:border-primary/40 hover:bg-card',
             'focus:border-primary/50 focus:ring-2 focus:ring-primary/15',
             !selected && 'font-normal text-muted-foreground',

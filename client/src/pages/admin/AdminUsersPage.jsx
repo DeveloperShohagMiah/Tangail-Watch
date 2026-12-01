@@ -1,8 +1,13 @@
 import * as React from 'react';
-import { toast } from 'sonner';
-import { Search, Users, ShieldCheck, Ban, CheckCircle2, MoreHorizontal } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { toast } from '@/lib/toast.jsx';
+import { Search, Users, ShieldCheck, Ban, CheckCircle2, MoreHorizontal, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Input } from '@/components/ui/input.jsx';
+import { Form } from '@/components/ui/form.jsx';
+import {
+  Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription,
+} from '@/components/ui/dialog.jsx';
 import { Card, CardContent } from '@/components/ui/card.jsx';
 import { Badge } from '@/components/ui/badge.jsx';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar.jsx';
@@ -13,16 +18,57 @@ import {
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/common/StateViews.jsx';
 import FilterSelect from '@/components/common/FilterSelect.jsx';
 import { PaginationControls } from '@/components/common/PaginationControls.jsx';
-import { useGetAdminUsersQuery, useUpdateUserRoleMutation, useUpdateUserStatusMutation } from '@/features/admin/adminApi.js';
+import { FormInput } from '@/components/forms/FormInput.jsx';
+import { FormSelect } from '@/components/forms/FormSelect.jsx';
+import { FormSwitch } from '@/components/forms/FormSwitch.jsx';
+import {
+  useGetAdminUsersQuery,
+  useCreateAdminUserMutation,
+  useUpdateUserRoleMutation,
+  useUpdateUserStatusMutation,
+} from '@/features/admin/adminApi.js';
 import { formatDate, getInitials, errorMessage } from '@/lib/utils.js';
+import { createAdminUserSchema } from '@/lib/schemas.js';
+import { UPZILAS } from '@/lib/constants.js';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
+import { useZodResolver } from '@/hooks/useZodResolver.js';
+import DashboardPageHeader from '@/components/dashboard/DashboardPageHeader.jsx';
 export default function AdminUsersPage() {
   const { t } = useLanguage();
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState('');
   const [debounced, setDebounced] = React.useState('');
   const [role, setRole] = React.useState('');
+  const [createOpen, setCreateOpen] = React.useState(false);
+  const resolver = useZodResolver(createAdminUserSchema);
+  const [createUser, { isLoading: creating }] = useCreateAdminUserMutation();
+  const createForm = useForm({
+    resolver,
+    defaultValues: {
+      name: '', email: '', password: '', confirmPassword: '',
+      role: 'citizen', locality: '', upazila: '', isVerified: true,
+    },
+  });
+
+  const openCreate = () => {
+    createForm.reset({
+      name: '', email: '', password: '', confirmPassword: '',
+      role: 'citizen', locality: '', upazila: '', isVerified: true,
+    });
+    setCreateOpen(true);
+  };
+
+  const onCreate = async (values) => {
+    try {
+      await createUser(values).unwrap();
+      toast.success(t('User created successfully'));
+      setCreateOpen(false);
+      setPage(1);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
 
   React.useEffect(() => {
     const timer = setTimeout(() => { setDebounced(search); setPage(1); }, 300);
@@ -50,15 +96,26 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      <div><h2 className="text-2xl font-bold tracking-tight">{t("User management")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Manage roles and account status. Authorization is enforced on the server.")}</p></div>
+      <DashboardPageHeader
+        title={t('User management')}
+        description={t('Manage roles and account status. Authorization is enforced on the server.')}
+        icon={Users}
+        action={<Button className="rounded-xl" onClick={openCreate}><Plus className="h-4 w-4" />{t('New user')}</Button>}
+      />
 
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search by name or email…")} className="pl-9" />
+        <CardContent className="grid gap-4 p-4 sm:grid-cols-[1fr_220px] sm:p-5">
+          <div className="space-y-2">
+            <label className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground" htmlFor="admin-user-search">{t('Search')}</label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input id="admin-user-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Search by name or email…')} className="pl-9" />
+            </div>
           </div>
           <FilterSelect
+            id="admin-role"
+            label={t('Role')}
+            icon={Users}
             value={role}
             onValueChange={(value) => { setRole(value); setPage(1); }}
             ariaLabel={t('Role filter')}
@@ -117,6 +174,50 @@ export default function AdminUsersPage() {
           </>
         ) : <CardContent className="p-5"><EmptyState icon={Users} title={t("No users found")} description={t("Adjust your search to find a user.")} /></CardContent>}
       </Card>
+
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{t('New user')}</DialogTitle>
+            <DialogDescription>{t('Create a new account and assign a role.')}</DialogDescription>
+          </DialogHeader>
+          <Form {...createForm}>
+            <form onSubmit={createForm.handleSubmit(onCreate)} className="space-y-4">
+              <FormInput control={createForm.control} name="name" label={t('Full name')} placeholder={t('e.g. Demo Citizen')} required />
+              <FormInput control={createForm.control} name="email" label={t('Email address')} type="email" placeholder="name@example.com" required />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormInput control={createForm.control} name="password" label={t('Password')} type="password" required autoComplete="new-password" />
+                <FormInput control={createForm.control} name="confirmPassword" label={t('Confirm password')} type="password" required autoComplete="new-password" />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormSelect
+                  control={createForm.control}
+                  name="role"
+                  label={t('Role')}
+                  options={[
+                    { value: 'citizen', label: t('Citizen') },
+                    { value: 'moderator', label: t('Moderator') },
+                    { value: 'admin', label: t('Admin') },
+                  ]}
+                />
+                <FormSelect
+                  control={createForm.control}
+                  name="upazila"
+                  label={t('Upazila')}
+                  placeholder={t('Select upazila')}
+                  options={UPZILAS.map((value) => ({ value, label: value }))}
+                />
+              </div>
+              <FormInput control={createForm.control} name="locality" label={t('Locality')} placeholder={t('Your neighbourhood')} />
+              <FormSwitch control={createForm.control} name="isVerified" label={t('Verified account')} description={t('Verified accounts can submit reports.')} />
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>{t('Cancel')}</Button>
+                <Button type="submit" disabled={creating}><Plus className="h-4 w-4" />{creating ? t('Creating…') : t('Create user')}</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

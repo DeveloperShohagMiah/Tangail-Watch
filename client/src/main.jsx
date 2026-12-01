@@ -4,10 +4,9 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import { store } from '@/app/store.js';
 import App from './App.jsx';
-import { Toaster } from '@/components/ui/sonner.jsx';
+import { Toaster } from '@/components/ui/toaster.jsx';
 import { LanguageProvider } from '@/context/LanguageContext.jsx';
 import 'leaflet/dist/leaflet.css';
-import 'react-day-picker/dist/style.css';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -16,7 +15,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <LanguageProvider>
         <BrowserRouter>
           <App />
-          <Toaster />
+          <Toaster position="top-right" />
         </BrowserRouter>
       </LanguageProvider>
     </Provider>

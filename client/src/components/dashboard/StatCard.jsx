@@ -18,7 +18,7 @@ export default function StatCard({ label, value = 0, icon: Icon, tone = 'primary
       <span className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent" />
       <div className="flex items-start justify-between gap-3">
         <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
-        <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform duration-500 group-hover:scale-110', colors.tile)}>
+        <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-md transition-transform duration-500 group-hover:scale-110', colors.tile)}>
           {Icon && <Icon className="h-5 w-5" />}
         </span>
       </div>

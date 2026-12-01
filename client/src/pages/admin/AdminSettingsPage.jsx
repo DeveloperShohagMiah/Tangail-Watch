@@ -6,11 +6,12 @@ import { Badge } from '@/components/ui/badge.jsx';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert.jsx';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
+import DashboardPageHeader from '@/components/dashboard/DashboardPageHeader.jsx';
 export default function AdminSettingsPage() {
   const { t } = useLanguage();
   return (
     <div className="max-w-3xl space-y-6">
-      <div><h2 className="text-2xl font-bold tracking-tight">{t("Admin settings")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Operational notes for platform administrators.")}</p></div>
+      <DashboardPageHeader title={t('Admin settings')} description={t('Operational notes for platform administrators.')} icon={Settings2} />
 
       <Alert variant="warning">
         <FileWarning className="h-4 w-4" />

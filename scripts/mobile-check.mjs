@@ -9,7 +9,7 @@ await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
 const hamburger = page.getByRole('button', { name: 'Open menu' });
 console.log(`${await hamburger.isVisible() ? 'PASS' : 'FAIL'}  mobile hamburger visible`);
 await hamburger.click();
-await page.locator('[role="dialog"]').getByText('Reports', { exact: true }).waitFor({ state: 'visible' });
+await page.locator('[role="dialog"]').getByText('Reports', { exact: true }).first().waitFor({ state: 'visible' });
 console.log('PASS  mobile sheet navigation opens');
 await page.keyboard.press('Escape');
 

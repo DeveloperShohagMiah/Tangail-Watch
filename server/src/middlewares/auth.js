@@ -39,9 +39,12 @@ export const protect = asyncHandler(async (req, _res, next) => {
     throw ApiError.unauthorized('Your session is invalid or has expired');
   }
 
-  const user = await User.findById(decoded.id).select('+password');
+  const user = await User.findById(decoded.id).select('+password +passwordChangedAt');
   if (!user) throw ApiError.unauthorized('Account no longer exists');
   if (user.isSuspended) throw ApiError.forbidden('This account has been suspended');
+  if (user.passwordChangedAt && decoded.iat * 1000 < user.passwordChangedAt.getTime()) {
+    throw ApiError.unauthorized('Your password changed. Please sign in again.');
+  }
 
   req.user = user;
   next();

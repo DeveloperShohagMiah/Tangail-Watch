@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast.jsx';
 import { Bell, CheckCheck, FileText, ShieldAlert, Info as InfoIcon, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Card, CardContent } from '@/components/ui/card.jsx';
@@ -19,6 +19,7 @@ import { api } from '@/app/api.js';
 import { cn, timeAgo, errorMessage } from '@/lib/utils.js';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
+import DashboardPageHeader from '@/components/dashboard/DashboardPageHeader.jsx';
 const iconFor = (type) => ({ moderation: ShieldAlert, abuse: ShieldAlert, system: InfoIcon }[type] || FileText);
 
 export default function NotificationsPage() {
@@ -53,10 +54,12 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><h2 className="text-2xl font-bold tracking-tight">{t("Notifications")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Updates about your reports and account.")}</p></div>
-        {data?.data?.unreadCount > 0 && <Button variant="outline" size="sm" onClick={handleMarkAll}><CheckCheck className="h-4 w-4" />{t("Mark all as read")}</Button>}
-      </div>
+      <DashboardPageHeader
+        title={t('Notifications')}
+        description={t('Updates about your reports and account.')}
+        icon={Bell}
+        action={data?.data?.unreadCount > 0 ? <Button variant="outline" size="sm" className="rounded-md" onClick={handleMarkAll}><CheckCheck className="h-4 w-4" />{t('Mark all as read')}</Button> : null}
+      />
 
       {isLoading ? (
         <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-lg" />)}</div>
@@ -69,7 +72,7 @@ export default function NotificationsPage() {
               const Icon = iconFor(item.type);
               return (
                 <div key={item._id} className={cn('flex gap-4 p-4 transition-colors', !item.isRead && 'bg-primary/[0.03]')}>
-                  <div className={cn('mt-0.5 rounded-lg p-2', item.isRead ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary')}><Icon className="h-4 w-4" /></div>
+                  <div className={cn('grid h-10 w-10 shrink-0 self-start place-items-center rounded-xl', item.isRead ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary')}><Icon className="h-4 w-4" /></div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className={cn('text-sm', item.isRead ? 'font-medium' : 'font-semibold')}>{item.title}</p>

@@ -28,6 +28,9 @@ const userSchema = new mongoose.Schema(
       showLocation: { type: Boolean, default: true },
     },
     lastLoginAt: { type: Date, default: null },
+    passwordChangedAt: { type: Date, default: null, select: false, index: true },
+    passwordResetTokenHash: { type: String, default: null, select: false, index: true },
+    passwordResetExpires: { type: Date, default: null, select: false },
   },
   { timestamps: true },
 );

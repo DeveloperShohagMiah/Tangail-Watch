@@ -14,7 +14,7 @@ import {
   Plus,
   LogOut,
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast.jsx';
 import { AnimatePresence } from 'framer-motion';
 import {
   SidebarProvider,
@@ -69,6 +69,8 @@ function SidebarNavContent({ variant }) {
   const close = () => { if (isMobile) setMobileOpen(false); };
   const [logout] = useLogoutMutation();
   const navigate = useNavigate();
+  const { data: notificationData } = useGetNotificationsQuery(undefined);
+  const unread = notificationData?.data?.unreadCount || 0;
 
   return (
     <>
@@ -90,7 +92,11 @@ function SidebarNavContent({ variant }) {
                   <NavLink to={item.to} end={item.end} onClick={() => close()}>
                     {({ isActive }) => (
                       <SidebarMenuButton isActive={isActive} tooltip={item.label}>
-                        <item.icon /> {item.label}
+                        <item.icon />
+                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                        {item.to.endsWith('/notifications') && unread > 0 && (
+                          <span className="ml-auto rounded-full bg-destructive px-1.5 py-0.5 text-[10px] font-extrabold text-white">{unread}</span>
+                        )}
                       </SidebarMenuButton>
                     )}
                   </NavLink>
@@ -127,7 +133,7 @@ function SidebarNavContent({ variant }) {
       <SidebarFooter className="border-t">
         <Button
           variant="ghost"
-          className="justify-start gap-2 text-muted-foreground"
+          className="dash-nav-item w-full justify-start gap-2 text-muted-foreground"
           onClick={async () => { await logout(); toast.success(t("Signed out")); navigate('/'); }}
         >
           <LogOut />{t("Sign out")}</Button>
@@ -161,7 +167,8 @@ function DashboardHeader({ variant }) {
   const pageTitle = segments.length > 1 ? segments.slice(1).join(' / ').replaceAll('-', ' ') : t("Overview");
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-card/95 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/70 bg-card/90 px-4 backdrop-blur-xl sm:px-6">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent" />
       <SidebarTrigger />
       <div className="min-w-0 flex-1">
         <p className="text-xs text-muted-foreground">{variant === 'admin' ? t("Admin") : t("Dashboard")}</p>
@@ -172,10 +179,10 @@ function DashboardHeader({ variant }) {
       </Button>
       <Link to={variant === 'admin' ? '/admin/notifications' : '/dashboard/notifications'} className="relative rounded-md p-2 text-muted-foreground hover:bg-muted" aria-label={t("Notifications")}>
         <Bell className="h-4 w-4" />
-        {unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">{unread}</span>}
+        {unread > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-extrabold text-white ring-2 ring-card">{unread}</span>}
       </Link>
       <Link to="/dashboard/profile" className="flex items-center gap-2">
-        <Avatar className="h-8 w-8">
+        <Avatar className="h-9 w-9 ring-2 ring-primary/20 ring-offset-2 ring-offset-card">
           {user?.profileImage && <AvatarImage src={user.profileImage} alt="" />}
           <AvatarFallback>{getInitials(user?.name)}</AvatarFallback>
         </Avatar>

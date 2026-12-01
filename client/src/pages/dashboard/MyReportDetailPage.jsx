@@ -36,7 +36,7 @@ export default function MyReportDetailPage() {
       <div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <StatusBadge status={report.status} />
-          <Badge variant="secondary">{report.category?.name || t("Report")}</Badge>
+          <Badge variant="secondary">{t(report.category?.name || 'Report')}</Badge>
           {report.visibility !== 'public' && <Badge variant="outline" className="capitalize">{report.visibility}</Badge>}
           {report.isDraft && <Badge variant="warning">{t("Draft")}</Badge>}
           {report.verification?.isVerified && <Badge variant="success"><ShieldCheck className="mr-1 h-3 w-3" />{t("Verified")}</Badge>}

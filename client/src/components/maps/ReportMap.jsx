@@ -71,7 +71,7 @@ export function ReportMap({ reports = [], className = '', height = '560px', sele
   const selectedReport = selectedId ? validReports.find((report) => report.id === selectedId) : null;
 
   return (
-    <div className={cn('relative overflow-hidden rounded-xl border border-border/60', className)} style={{ height }}>
+    <div className={cn('relative overflow-hidden rounded-md border border-border/60', className)} style={{ height }}>
       <MapContainer center={TANGAIL_CENTER} zoom={11} scrollWheelZoom zoomControl={false} className="h-full w-full">
         <TileLayer
           attribution={`&copy; <a href="https://www.openstreetmap.org/copyright">${t("OpenStreetMap")}</a> contributors`}
@@ -93,7 +93,7 @@ export function ReportMap({ reports = [], className = '', height = '560px', sele
                 <p className="text-sm font-bold leading-snug">{report.title}</p>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <StatusBadge status={report.status} />
-                  <span className="text-xs text-muted-foreground">{report.category?.name}</span>
+                  <span className="text-xs text-muted-foreground">{report.category ? t(report.category.name) : null}</span>
                 </div>
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
                   <MapPin className="h-3 w-3 shrink-0" /> {[report.unionOrWard, report.upazila].filter(Boolean).join(', ') || t("Tangail")}

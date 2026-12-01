@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast.jsx';
 import { Plus, Pencil, Trash2, Tags, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Card, CardContent } from '@/components/ui/card.jsx';
@@ -28,6 +28,7 @@ import { useGetCategoriesQuery } from '@/features/categories/categoriesApi.js';
 import { useCreateCategoryMutation as useAdminCreate, useUpdateCategoryMutation as useAdminUpdate, useDeleteCategoryMutation as useAdminDelete } from '@/features/admin/adminApi.js';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
+import DashboardPageHeader from '@/components/dashboard/DashboardPageHeader.jsx';
 const defaults = { name: '', slug: '', description: '', icon: 'circle-help', parentCategory: '', isActive: true, sortOrder: 0 };
 
 export default function AdminCategoriesPage() {
@@ -87,43 +88,45 @@ export default function AdminCategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><h2 className="text-2xl font-bold tracking-tight">{t("Categories")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Organise how citizens classify their reports.")}</p></div>
-        <Button onClick={openCreate}><Plus className="h-4 w-4" />{t("New category")}</Button>
-      </div>
+      <DashboardPageHeader
+        title={t('Categories')}
+        description={t('Organise how citizens classify their reports.')}
+        icon={Tags}
+        action={<Button className="rounded-md" onClick={openCreate}><Plus className="h-4 w-4" />{t('New category')}</Button>}
+      />
 
-      {isLoading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}</div> : isError ? (
+      {isLoading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-md" />)}</div> : isError ? (
         <ErrorState message={errorMessage(error)} onRetry={() => refetch()} />
       ) : categories.length ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {parents.map((category) => (
-            <Card key={category.id}>
-              <CardContent className="p-5">
+            <Card key={category.id} className="h-full">
+              <CardContent className="flex h-full min-h-[13rem] flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="rounded-lg bg-primary/10 p-2.5 text-primary"><CategoryIcon name={category.icon} className="h-5 w-5" /></div>
-                    <div><p className="font-semibold">{category.name}</p><p className="text-xs text-muted-foreground">/{category.slug}</p></div>
+                    <div><p className="font-semibold">{t(category.name)}</p><p className="text-xs text-muted-foreground">/{category.slug}</p></div>
                   </div>
                   <Badge variant={category.isActive ? 'success' : 'secondary'}>{category.isActive ? t("Active") : t("Inactive")}</Badge>
                 </div>
-                <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{category.description || 'No description'}</p>
+                <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{t(category.description || 'No description')}</p>
                 {category.subcategories?.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {category.subcategories.map((child) => (
                       <button key={child.id} onClick={() => openEdit(child)} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs hover:bg-accent">
-                        <ChevronRight className="h-3 w-3" /> {child.name}
+                        <ChevronRight className="h-3 w-3" /> {t(child.name)}
                       </button>
                     ))}
                   </div>
                 )}
-                <div className="mt-4 flex items-center justify-between border-t pt-3">
+                <div className="mt-auto flex items-center justify-between border-t pt-3">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground"><Switch checked={category.isActive} onCheckedChange={() => onToggle(category)} aria-label={t("Toggle active")} />{t("Active")}</div>
                   <div className="flex gap-1">
                     <Button variant="ghost" size="icon" onClick={() => openEdit(category)} aria-label={t("Edit category")}><Pencil className="h-4 w-4" /></Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild><Button variant="ghost" size="icon" className="text-destructive" aria-label={t("Delete category")}><Trash2 className="h-4 w-4" /></Button></AlertDialogTrigger>
                       <AlertDialogContent>
-                        <AlertDialogHeader><AlertDialogTitle>Delete “{category.name}”?</AlertDialogTitle><AlertDialogDescription>{t("If reports use this category it will be deactivated instead of deleted.")}</AlertDialogDescription></AlertDialogHeader>
+                        <AlertDialogHeader><AlertDialogTitle>{t('Delete')} “{t(category.name)}”?</AlertDialogTitle><AlertDialogDescription>{t("If reports use this category it will be deactivated instead of deleted.")}</AlertDialogDescription></AlertDialogHeader>
                         <AlertDialogFooter><AlertDialogCancel>{t("Cancel")}</AlertDialogCancel><AlertDialogAction onClick={() => onDelete(category.id)} className="bg-destructive">{t("Delete")}</AlertDialogAction></AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
@@ -155,7 +158,7 @@ export default function AdminCategoriesPage() {
                   name="parentCategory"
                   label={t("Parent category (optional)")}
                   placeholder={t("Top-level category")}
-                  options={parents.filter((item) => item.id !== editing?.id).map((item) => ({ value: item.id, label: item.name }))}
+                  options={parents.filter((item) => item.id !== editing?.id).map((item) => ({ value: item.id, label: t(item.name) }))}
                 />
               </div>
               <FormSwitch control={form.control} name="isActive" label={t("Active")} description={t("Inactive categories are hidden from the public form.")} />

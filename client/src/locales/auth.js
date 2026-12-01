@@ -52,4 +52,7 @@ export const auth = {
   'Include at least one number': 'অন্তত একটি সংখ্যা অন্তর্ভুক্ত করুন',
   'Enter your current password': 'আপনার বর্তমান পাসওয়ার্ড লিখুন',
   'Confirm your new password': 'নতুন পাসওয়ার্ড নিশ্চিত করুন',
+  'Account details': 'অ্যাকাউন্টের তথ্য',
+  'Optional details': 'ঐচ্ছিক তথ্য',
+  'Community & safety': 'কমিউনিটি ও নিরাপত্তা',
 };

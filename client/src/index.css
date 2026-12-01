@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "react-day-picker/dist/style.css" layer(base);
 
 @custom-variant dark (&:is(.dark *));
 
@@ -288,6 +289,27 @@
     box-shadow: 0 1px 2px rgb(16 65 48 / 0.04), 0 20px 50px -24px rgb(16 65 48 / 0.32);
   }
 
+  /* Hairline gradient edge that lifts every surface without clipping content. */
+  .premium-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--primary) 30%, transparent),
+      transparent 42%,
+      color-mix(in oklab, var(--primary) 14%, transparent)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
   /* Gradient typography */
   .text-gradient {
     background: linear-gradient(100deg, var(--primary) 5%, oklch(0.7 0.16 155) 48%, var(--gold) 95%);
@@ -444,9 +466,14 @@
 }
 [data-page-content] h3 { font-weight: 700; }
 [data-page-content] button { font-weight: 700; }
-[data-page-content] input,
-[data-page-content] textarea,
+[data-page-content] input:not([type='checkbox']):not([type='radio']):not([type='file']),
+[data-page-content] textarea {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  font-weight: 500;
+}
 [data-page-content] select { font-weight: 500; }
+[data-page-content] [role='combobox'] { min-height: 2.75rem; font-weight: 700; }
 [data-page-content] table thead th {
   height: 3rem;
   font-size: 0.6875rem;
@@ -478,6 +505,18 @@ html[data-lang-switching='true'] [data-page-content] {
   opacity: 0.3;
   transform: translate3d(0, 8px, 0) scale(0.996);
 }
+
+/* Refined global interaction details */
+::selection {
+  background: color-mix(in oklab, var(--primary) 24%, transparent);
+  color: var(--foreground);
+}
+:where(a, button, [role='button']):focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--primary) 65%, transparent);
+  outline-offset: 3px;
+}
+[data-page-content] a,
+[data-page-content] button { -webkit-tap-highlight-color: transparent; }
 
 /* Compact preference from dashboard settings */
 html[data-compact='true'] {

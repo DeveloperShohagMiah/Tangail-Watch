@@ -78,4 +78,8 @@ export const common = {
   'Community powered': 'কমিউনিটি দ্বারা পরিচালিত',
   'Not affiliated with any government authority. Not an emergency service.': 'কোনো সরকারি কর্তৃপক্ষের সাথে সংযুক্ত নয়। এটি কোনো জরুরি পরিষেবা নয়।',
   'See it. Report it. Improve Tangail.': 'দেখুন। জানান। টাঙ্গাইলকে উন্নত করুন।',
+  'Low': 'কম',
+  'Medium': 'মধ্যম',
+  'High': 'বেশি',
+  'Urgent': 'জরুরি',
 };

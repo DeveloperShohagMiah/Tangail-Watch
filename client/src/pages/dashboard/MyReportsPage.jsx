@@ -14,6 +14,7 @@ import { STATUSES } from '@/lib/constants.js';
 import { formatDate, errorMessage } from '@/lib/utils.js';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
+import DashboardPageHeader from '@/components/dashboard/DashboardPageHeader.jsx';
 export default function MyReportsPage() {
   const { t } = useLanguage();
   const [page, setPage] = React.useState(1);
@@ -36,28 +37,34 @@ export default function MyReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><h2 className="text-2xl font-bold tracking-tight">{t("My reports")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Track every report you have submitted.")}</p></div>
-        <Button asChild><Link to="/report-issue"><Plus className="h-4 w-4" />{t("New report")}</Link></Button>
-      </div>
+      <DashboardPageHeader
+        title={t('My reports')}
+        description={t('Track every report you have submitted.')}
+        icon={FileText}
+        action={<Button asChild className="rounded-md"><Link to="/report-issue"><Plus className="h-4 w-4" />{t('New report')}</Link></Button>}
+      />
 
       <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="relative flex-1">
+        <CardContent className="grid gap-4 p-4 sm:grid-cols-[1fr_220px] sm:p-5">
+          <div className="space-y-2">
+            <label className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground" htmlFor="my-reports-search">{t('Search')}</label>
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search your reports…")} className="pl-9" />
+              <Input id="my-reports-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Search your reports…')} className="pl-9" />
             </div>
-            <FilterSelect
-              value={status}
-              onValueChange={(value) => { setStatus(value); setPage(1); }}
-              ariaLabel={t('Filter by status')}
-              options={[
-                { value: '', label: t('All statuses') },
-                ...STATUSES.map((item) => ({ value: item.value, label: item.label })),
-              ]}
-            />
           </div>
+          <FilterSelect
+            id="my-reports-status"
+            label={t('Status')}
+            icon={FileText}
+            value={status}
+            onValueChange={(value) => { setStatus(value); setPage(1); }}
+            ariaLabel={t('Filter by status')}
+            options={[
+              { value: '', label: t('All statuses') },
+              ...STATUSES.map((item) => ({ value: item.value, label: t(item.label) })),
+            ]}
+          />
         </CardContent>
       </Card>
 
@@ -85,7 +92,7 @@ export default function MyReportsPage() {
                       <Link to={`/dashboard/my-reports/${report.id}`} className="line-clamp-2 font-medium hover:text-primary">{report.title}</Link>
                       {report.visibility === 'private' && <span className="mt-1 block text-xs text-muted-foreground">{t("Private / draft")}</span>}
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{report.category?.name || '—'}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{report.category ? t(report.category.name) : '—'}</TableCell>
                     <TableCell><StatusBadge status={report.status} /></TableCell>
                     <TableCell className="text-sm text-muted-foreground">{formatDate(report.createdAt)}</TableCell>
                     <TableCell className="text-right">

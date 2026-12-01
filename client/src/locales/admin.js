@@ -139,4 +139,5 @@ export const admin = {
   'Open settings': 'সেটিংস খুলুন',
   'Admin console': 'অ্যাডমিন কনসোল',
   'Citizen view': 'নাগরিক ভিউ',
+  'Made By': 'দ্বারা তৈরি',
 };

@@ -23,7 +23,7 @@ function BarChart({ data, title, emptyText = 'No data yet', icon: Icon = BarChar
   return (
     <Card className="overflow-hidden">
       <CardHeader className="flex flex-row items-center gap-3 space-y-0 border-b border-border/60 pb-4">
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
+        <span className="grid h-9 w-9 place-items-center rounded-md bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
         <div>
           <CardTitle className="text-base font-extrabold">{title}</CardTitle>
           <CardDescription>{t('Distribution across the platform')}</CardDescription>
@@ -34,7 +34,7 @@ function BarChart({ data, title, emptyText = 'No data yet', icon: Icon = BarChar
           <div className="space-y-3.5">
             {data.slice(0, 6).map((item) => (
               <div key={item.name} className="grid grid-cols-[100px_1fr_40px] items-center gap-3 text-sm sm:grid-cols-[130px_1fr_40px]">
-                <span className="truncate font-semibold text-muted-foreground" title={item.name}>{item.name}</span>
+                <span className="truncate font-semibold text-muted-foreground" title={t(item.name)}>{t(item.name)}</span>
                 <div className="h-2.5 overflow-hidden rounded-full bg-muted/70">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-primary/50 to-primary transition-all duration-700"
@@ -77,7 +77,7 @@ export default function AdminOverviewPage() {
             <span key="live" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />{t('Live updates')}</span>,
           ]}
           action={
-            <Button asChild className="h-11 rounded-xl bg-white text-primary shadow-lg hover:bg-white/90">
+            <Button asChild className="h-12 rounded-md bg-white text-primary shadow-lg hover:bg-white/90">
               <Link to="/admin/reports"><ClipboardList className="h-4 w-4" />{t('Review queue')}</Link>
             </Button>
           }
@@ -94,7 +94,7 @@ export default function AdminOverviewPage() {
         <Card className="overflow-hidden border-amber-300/60 bg-gradient-to-r from-amber-50/90 to-card">
           <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-amber-500/15 text-amber-700"><AlertCircle className="h-5 w-5" /></span>
+              <span className="grid h-12 w-11 place-items-center rounded-md bg-amber-500/15 text-amber-700"><AlertCircle className="h-5 w-5" /></span>
               <div>
                 <p className="text-sm font-extrabold">{formatNumber(stats.pending)} {stats.pending === 1 ? t('report found') : t('reports found')} {t('awaiting review').toLowerCase()}</p>
                 <p className="text-xs text-muted-foreground">{t('Nothing is public until a moderator approves it.')}</p>
@@ -118,7 +118,7 @@ export default function AdminOverviewPage() {
         <Card className="overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 border-b border-border/60 pb-4">
             <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary"><FileText className="h-4 w-4" /></span>
+              <span className="grid h-9 w-9 place-items-center rounded-md bg-primary/10 text-primary"><FileText className="h-4 w-4" /></span>
               <div>
                 <CardTitle className="text-base font-extrabold">{t('Recent submissions')}</CardTitle>
                 <CardDescription>{t('Latest activity across the platform')}</CardDescription>
@@ -143,13 +143,13 @@ export default function AdminOverviewPage() {
           <CardContent className="space-y-3 pt-4">
             {isLoading ? <Skeleton className="h-40 w-full" /> : Object.entries(stats.byStatus || {}).length ? (
               Object.entries(stats.byStatus).map(([status, count]) => (
-                <div key={status} className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/25 px-3 py-2.5">
+                <div key={status} className="flex items-center justify-between gap-3 rounded-md border border-border/60 bg-muted/25 px-3 py-2.5">
                   <StatusBadge status={status} />
                   <span className="text-sm font-extrabold tabular-nums">{formatNumber(count)}</span>
                 </div>
               ))
             ) : <p className="py-8 text-center text-sm text-muted-foreground">{t('No data yet')}</p>}
-            <div className="flex items-center justify-between rounded-xl bg-primary/5 px-3 py-3 text-sm">
+            <div className="flex items-center justify-between rounded-md bg-primary/5 px-3 py-3 text-sm">
               <span className="flex items-center gap-2 font-semibold text-muted-foreground"><Users className="h-4 w-4" />{t('Registered users')}</span>
               <Badge className="font-extrabold">{formatNumber(stats.users ?? 0)}</Badge>
             </div>
@@ -165,13 +165,13 @@ function TablePreview({ reports }) {
   return (
     <div className="divide-y divide-border/60">
       {reports.map((report) => (
-        <Link key={report.id} to={`/admin/reports/${report.id}`} className="dash-row group flex items-center gap-3 rounded-xl px-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-muted/70 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary"><FileText className="h-4 w-4" /></span>
+        <Link key={report.id} to={`/admin/reports/${report.id}`} className="dash-row group flex items-center gap-3 rounded-md px-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-muted/70 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary"><FileText className="h-4 w-4" /></span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-bold">{report.title}</span>
             <span className="block truncate text-xs text-muted-foreground">{report.submittedBy?.name || t('Citizen')} · {formatDate(report.createdAt)}</span>
           </span>
-          <Badge variant="outline" className="hidden rounded-lg font-semibold sm:inline-flex">{report.category?.name || '—'}</Badge>
+          <Badge variant="outline" className="hidden rounded-lg font-semibold sm:inline-flex">{report.category ? t(report.category.name) : '—'}</Badge>
           <StatusBadge status={report.status} />
           <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
         </Link>

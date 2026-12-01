@@ -4,7 +4,7 @@ import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-lea
 import { LocateFixed, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { TANGAIL_CENTER } from '@/lib/constants.js';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast.jsx';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
 const pickerIcon = L.divIcon({
@@ -55,7 +55,7 @@ export function LocationPicker({ value, onChange }) {
 
   return (
     <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-xl border">
+      <div className="relative overflow-hidden rounded-md border">
         <MapContainer center={position ? [position.lat, position.lng] : TANGAIL_CENTER} zoom={position ? 13 : 11} scrollWheelZoom className="h-[300px] w-full">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">{t("OpenStreetMap")}</a> contributors'

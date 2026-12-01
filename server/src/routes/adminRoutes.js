@@ -10,6 +10,7 @@ import {
   editReport,
   deleteReport,
   listUsers,
+  createUser,
   getUser,
   updateUserRole,
   updateUserStatus,
@@ -28,6 +29,7 @@ import {
   categorySchema,
   roleSchema,
   accountStatusSchema,
+  createUserSchema,
 } from '../validators/schemas.js';
 import { validate } from '../middlewares/validate.js';
 import { protect, authorize } from '../middlewares/auth.js';
@@ -57,6 +59,7 @@ router.get('/notifications', listAdminNotifications);
 // User management is restricted to full admins.
 router.use('/users', authorize('admin'));
 router.get('/users', listUsers);
+router.post('/users', validate(createUserSchema), createUser);
 router.get('/users/:id', getUser);
 router.patch('/users/:id/role', validate(roleSchema), updateUserRole);
 router.patch('/users/:id/status', validate(accountStatusSchema), updateUserStatus);

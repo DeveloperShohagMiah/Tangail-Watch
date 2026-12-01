@@ -37,6 +37,12 @@ export const authApi = api.injectEndpoints({
         }
       },
     }),
+    forgotPassword: builder.mutation({
+      query: (email) => ({ url: '/auth/forgot-password', method: 'POST', body: { email } }),
+    }),
+    resetPassword: builder.mutation({
+      query: ({ token, password }) => ({ url: '/auth/reset-password', method: 'POST', body: { token, password } }),
+    }),
     me: builder.query({
       query: () => '/auth/me',
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
@@ -87,6 +93,8 @@ export const {
   useRegisterMutation,
   useLoginMutation,
   useLogoutMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
   useMeQuery,
   useUpdateProfileMutation,
   useChangePasswordMutation,

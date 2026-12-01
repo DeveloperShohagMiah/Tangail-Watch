@@ -41,6 +41,15 @@ export const loginSchema = z.object({
   rememberMe: boolFromForm.optional().default(false),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().regex(/^[a-f0-9]{64}$/, 'Invalid reset token'),
+  password: passwordSchema,
+});
+
 export const profileSchema = z.object({
   name: z.string().trim().min(2).max(100),
   locality: z.string().trim().max(160).optional().default(''),
@@ -122,6 +131,23 @@ export const statusSchema = z.object({
 export const moderationNoteSchema = z.object({
   note: z.string().trim().min(1).max(2000),
 });
+
+export const createUserSchema = z
+  .object({
+    name: z.string().trim().min(2).max(100),
+    email: z.string().trim().toLowerCase().email(),
+    password: passwordSchema,
+    confirmPassword: z.string(),
+    role: z.enum(['citizen', 'moderator', 'admin']).optional().default('citizen'),
+    locality: z.string().trim().max(160).optional().default(''),
+    upazila: z.string().trim().max(120).optional().default(''),
+    isVerified: boolFromForm.optional().default(true),
+    isSuspended: boolFromForm.optional().default(false),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
 export const roleSchema = z.object({
   role: z.enum(['citizen', 'moderator', 'admin']),

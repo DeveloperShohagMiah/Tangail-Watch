@@ -15,6 +15,11 @@ export const baseQuery = fetchBaseQuery({
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
+  // Route changes remount query hooks — always refetch so pages never show
+  // stale or missing data after in-app navigation.
+  refetchOnMountOrArgChange: true,
+  refetchOnFocus: true,
+  refetchOnReconnect: true,
   tagTypes: [
     'Report',
     'MyReports',

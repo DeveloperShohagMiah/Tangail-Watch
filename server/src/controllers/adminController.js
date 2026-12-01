@@ -213,6 +213,29 @@ export const listUsers = asyncHandler(async (req, res) => {
   );
 });
 
+export const createUser = asyncHandler(async (req, res) => {
+  const { name, email, password, role, locality, upazila, isVerified, isSuspended } = req.body;
+  const normalizedEmail = email.toLowerCase().trim();
+
+  if (await User.exists({ email: normalizedEmail })) {
+    throw ApiError.conflict('An account with that email already exists');
+  }
+
+  // The User model hashes the password in its pre-save hook.
+  const user = await User.create({
+    name,
+    email: normalizedEmail,
+    password,
+    role,
+    locality,
+    upazila,
+    isVerified,
+    isSuspended,
+  });
+
+  sendSuccess(res, { user: user.toPublicJSON() }, 'User created', 201);
+});
+
 export const getUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id).lean();
   if (!user) throw ApiError.notFound('User not found');

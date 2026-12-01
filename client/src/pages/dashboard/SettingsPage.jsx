@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast.jsx';
 import { Settings2, Moon, Bell, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx';
@@ -12,6 +12,7 @@ import { FormSwitch } from '@/components/forms/FormSwitch.jsx';
 import { Separator } from '@/components/ui/separator.jsx';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
+import DashboardPageHeader from '@/components/dashboard/DashboardPageHeader.jsx';
 const settingsSchema = z.object({
   darkMode: z.boolean(),
   compact: z.boolean(),
@@ -50,7 +51,7 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div><h2 className="text-2xl font-bold tracking-tight">{t("Settings")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Personalise how Tangail Watch looks and behaves on this device.")}</p></div>
+      <DashboardPageHeader title={t('Settings')} description={t('Personalise how Tangail Watch looks and behaves on this device.')} icon={Settings2} />
 
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Settings2 className="h-4 w-4 text-primary" />{t("Display & notifications")}</CardTitle><CardDescription>{t("These preferences are stored locally on your device.")}</CardDescription></CardHeader>

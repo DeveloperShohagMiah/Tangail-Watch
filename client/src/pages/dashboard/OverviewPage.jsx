@@ -49,7 +49,7 @@ export default function DashboardOverviewPage() {
         <DashboardHero
           eyebrow={t('Dashboard')}
           icon={LayoutDashboard}
-          title={<> {t('Welcome back,')}<span className="text-gradient-light">{user?.name?.split(' ')[0]}</span></>}
+          title={<>{t('Welcome back,')}{' '}<span className="text-gradient-light">{user?.name?.split(' ')[0]}</span></>}
           description={t('Here is what is happening with your reports.')}
           meta={[
             <span key="live" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1">
@@ -60,7 +60,7 @@ export default function DashboardOverviewPage() {
             </span>,
           ]}
           action={
-            <Button asChild className="h-11 rounded-xl bg-white text-primary shadow-lg hover:bg-white/90">
+            <Button asChild className="h-12 rounded-md bg-white text-primary shadow-lg hover:bg-white/90">
               <Link to="/report-issue"><Plus className="h-4 w-4" />{t('New report')}</Link>
             </Button>
           }
@@ -71,17 +71,17 @@ export default function DashboardOverviewPage() {
         {isLoading
           ? Array.from({ length: 4 }).map((_, index) => <StatSkeleton key={index} />)
           : cards.map((card) => (
-              <StaggerItem key={card.label}>
-                <StatCard {...card} share={((card.value || 0) / max) * 100} />
-              </StaggerItem>
-            ))}
+            <StaggerItem key={card.label}>
+              <StatCard {...card} share={((card.value || 0) / max) * 100} />
+            </StaggerItem>
+          ))}
       </Stagger>
 
-      <Reveal delay={0.12} className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
+      <Reveal delay={0.12} className="grid items-start gap-5 xl:grid-cols-[1.55fr_1fr]">
         <Card className="overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 border-b border-border/60 pb-4">
             <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary"><FileText className="h-4 w-4" /></span>
+              <span className="grid h-9 w-9 place-items-center rounded-md bg-primary/10 text-primary"><FileText className="h-4 w-4" /></span>
               <div>
                 <CardTitle className="text-base font-extrabold">{t('Recent reports')}</CardTitle>
                 <CardDescription>{t('Track your latest submissions')}</CardDescription>
@@ -95,11 +95,11 @@ export default function DashboardOverviewPage() {
             ) : stats.recent?.length ? (
               <div className="divide-y divide-border/60">
                 {stats.recent.map((report) => (
-                  <Link key={report.id} to={`/dashboard/my-reports/${report.id}`} className="dash-row group flex items-center gap-4 rounded-xl px-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-muted/70 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary"><FileText className="h-4 w-4" /></span>
+                  <Link key={report.id} to={`/dashboard/my-reports/${report.id}`} className="dash-row group flex items-center gap-4 rounded-md px-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-muted/70 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary"><FileText className="h-4 w-4" /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-bold">{report.title}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{formatDate(report.createdAt)} · {report.category?.name || t('Report')}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{formatDate(report.createdAt)} · {t(report.category?.name || 'Report')}</span>
                     </span>
                     <StatusBadge status={report.status} />
                     <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
@@ -158,7 +158,7 @@ export default function DashboardOverviewPage() {
             </CardHeader>
             <CardContent className="grid gap-2 pt-4">
               {ACTIONS.map(({ to, icon: Icon, key, tone }) => (
-                <Button key={key} asChild variant="outline" className="h-11 justify-start rounded-xl border-border/70 px-3 hover:border-primary/30 hover:bg-primary/5">
+                <Button key={key} asChild variant="outline" className="h-12 justify-start rounded-md border-border/70 px-3 hover:border-primary/30 hover:bg-primary/5">
                   <Link to={to}>
                     <span className={`grid h-7 w-7 place-items-center rounded-lg ${tone}`}><Icon className="h-3.5 w-3.5" /></span>
                     {t(key)}

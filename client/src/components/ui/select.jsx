@@ -11,11 +11,11 @@ const SelectTrigger = React.forwardRef(({ className, children, ...props }, ref) 
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      'group flex h-11 w-full items-center justify-between gap-2 rounded-md border border-border/70 bg-card/80 px-3.5 text-sm font-medium text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-all duration-200',
+      'group flex h-12 w-full items-center justify-between gap-2 rounded-xl border border-border/70 bg-card/80 px-3.5 text-sm font-medium text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-all duration-200',
       'hover:border-primary/40 hover:bg-card hover:shadow-[0_6px_18px_-10px_rgba(6,78,59,0.45)]',
       'focus:border-primary/50 focus:ring-2 focus:ring-primary/15 focus:ring-offset-0',
       'data-[state=open]:border-primary/50 data-[state=open]:ring-2 data-[state=open]:ring-primary/15',
-      'disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 [&>span]:text-left',
+      'text-left disabled:cursor-not-allowed disabled:opacity-50',
       className,
     )}
     {...props}
@@ -23,7 +23,7 @@ const SelectTrigger = React.forwardRef(({ className, children, ...props }, ref) 
     {children}
     <SelectPrimitive.Icon asChild>
       <ChevronDown
-        className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180"
+        className="h-4 w-4 shrink-0 self-center text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180"
         strokeWidth={2}
       />
     </SelectPrimitive.Icon>
@@ -83,7 +83,7 @@ const SelectItem = React.forwardRef(({ className, children, ...props }, ref) => 
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex w-full cursor-pointer select-none items-center rounded-xl py-2 pl-9 pr-3 text-sm font-medium text-muted-foreground outline-none transition-colors duration-150',
+      'relative flex w-full cursor-pointer select-none items-center rounded-md py-2 pl-9 pr-3 text-sm font-medium text-muted-foreground outline-none transition-colors duration-150',
       'hover:bg-primary/8 hover:text-foreground',
       'data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary',
       'data-[state=checked]:bg-primary/12 data-[state=checked]:font-semibold data-[state=checked]:text-primary',

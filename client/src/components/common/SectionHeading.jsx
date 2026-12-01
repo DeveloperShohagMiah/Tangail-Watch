@@ -15,17 +15,16 @@ export function SectionHeading({ eyebrow, title, description, align = 'left', in
     >
       <div className={cn('max-w-2xl', centered && 'mx-auto')}>
         {eyebrow && (
-          <div className={cn('mb-3 inline-flex items-center gap-2', centered && 'justify-center')}>
-            <span className="h-px w-7 bg-primary/60" />
-            <p className={cn('text-[11px] font-bold uppercase tracking-[0.24em]', inverted ? 'text-emerald-200' : 'text-primary')}>
+          <div className={cn('mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1', centered && 'justify-center')}>
+            <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_15%,transparent)]" />
+            <p className={cn('text-[10px] font-extrabold uppercase tracking-[0.2em]', inverted ? 'text-emerald-200' : 'text-primary')}>
               {eyebrow}
             </p>
-            {centered && <span className="h-px w-7 bg-primary/60" />}
           </div>
         )}
         <h2
           className={cn(
-            'text-balance text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl lg:text-[2.75rem]',
+            'text-balance text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl lg:text-[2.75rem]',
             inverted ? 'text-white' : 'text-foreground',
           )}
         >

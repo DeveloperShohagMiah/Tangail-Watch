@@ -25,14 +25,14 @@ export function PaginationControls({ meta, onPageChange }) {
   const end = Math.min(page * limit, total);
 
   return (
-    <div className="glass mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl px-5 py-4 sm:flex-row">
+    <div className="glass mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-border/60 px-5 py-4 shadow-[0_10px_30px_-20px_rgba(16,65,48,0.35)] sm:flex-row">
       <p className="text-sm text-muted-foreground">
         {t('Showing')} <span className="font-bold text-foreground">{start}–{end}</span> {t('of')}{' '}
         <span className="font-bold text-foreground">{total}</span>
       </p>
 
       <nav className="flex items-center gap-1.5" aria-label={t('Pagination')}>
-        <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" disabled={!meta.hasPrev} onClick={() => onPageChange(page - 1)} aria-label={t('Previous')}>
+        <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl" disabled={!meta.hasPrev} onClick={() => onPageChange(page - 1)} aria-label={t('Previous')}>
           <ChevronLeft className="h-4 w-4" />
         </Button>
 
@@ -44,7 +44,7 @@ export function PaginationControls({ meta, onPageChange }) {
               onClick={() => item !== page && onPageChange(item)}
               aria-current={item === page ? 'page' : undefined}
               className={cn(
-                'grid h-9 min-w-9 place-items-center rounded-xl px-2 text-sm font-bold transition-all duration-300',
+                'grid h-10 min-w-10 place-items-center rounded-xl px-2 text-sm font-extrabold transition-all duration-300',
                 item === page
                   ? 'bg-gradient-to-br from-primary to-emerald-700 text-primary-foreground shadow-[0_6px_16px_-8px_rgba(5,110,75,0.8)]'
                   : 'text-muted-foreground hover:bg-primary/10 hover:text-primary',
@@ -57,7 +57,7 @@ export function PaginationControls({ meta, onPageChange }) {
           ),
         )}
 
-        <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" disabled={!meta.hasNext} onClick={() => onPageChange(page + 1)} aria-label={t('Next')}>
+        <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl" disabled={!meta.hasNext} onClick={() => onPageChange(page + 1)} aria-label={t('Next')}>
           <ChevronRight className="h-4 w-4" />
         </Button>
       </nav>

@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   ArrowUpRight,
-  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -22,6 +22,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion.jsx';
 import { Reveal, Stagger, StaggerItem } from '@/components/common/Reveal.jsx';
 import { SectionHeading } from '@/components/common/SectionHeading.jsx';
 import { CountUp } from '@/components/common/CountUp.jsx';
@@ -122,6 +123,16 @@ const getValues = (t) => [
   },
 ];
 
+function PillLink({ to, children }) {
+  return (
+    <Button asChild size="lg" className="group h-14 rounded-full bg-white py-0 pl-7 pr-2 text-[15px] font-semibold text-deep hover:bg-white/90">
+      <Link to={to}>
+        {children}
+        <span className="ml-3 grid h-10 w-10 place-items-center rounded-full bg-deep text-white transition-transform duration-500 group-hover:translate-x-0.5 motion-reduce:transition-none"><ArrowRight className="h-4 w-4" /></span>
+      </Link>
+    </Button>
+  );
+}
 export default function AboutPage() {
   const { t } = useLanguage();
   const [activeSection, setActiveSection] = React.useState(0);
@@ -138,11 +149,22 @@ export default function AboutPage() {
     { label: t('In progress'), value: stats.inProgress, icon: Activity },
     { label: t('Active categories'), value: stats.categories, icon: Sparkles },
   ];
+  const maxImpact = Math.max(1, ...impact.map((item) => item.value || 0));
 
   const pillars = [
-    { icon: Target, value: t('Clear'), label: t('Issue visibility') },
-    { icon: ShieldCheck, value: t('Safe'), label: t('Private by default') },
-    { icon: Eye, value: t('Open'), label: t('Trackable progress') },
+    { icon: Target, value: t('Clear'), label: t('Issue visibility'), detail: t('Everyone can see what needs attention.') },
+    { icon: ShieldCheck, value: t('Safe'), label: t('Private by default'), detail: t('Sensitive concerns never expose personal details.') },
+    { icon: Eye, value: t('Open'), label: t('Trackable progress'), detail: t('Every status change stays on the record.') },
+  ];
+
+  const faqs = [
+    { q: t('Who runs Tangail Watch?'), a: t('An independent community initiative, not affiliated with any government authority.') },
+    {
+      q: t('Is my report public?'),
+      a: t('Approved reports are visible to the community. Sensitive reports stay restricted and their exact location is masked.'),
+    },
+    { q: t('How can I follow my report?'), a: t('Status changes appear on the report and in your notifications.') },
+    { q: t('Is this an emergency service?'), a: t('No. Tangail Watch is not monitored for emergencies. Contact local authorities directly.') },
   ];
 
   const onTabKeyDown = (event, index) => {
@@ -157,125 +179,107 @@ export default function AboutPage() {
     document.getElementById(`policy-tab-${next}`)?.focus();
   };
 
+  const goToContact = () => {
+    setActiveSection(sections.length - 1);
+    document.getElementById('policies')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="relative isolate overflow-hidden">
       {/* --------------------------------- Hero ---------------------------------- */}
-      <section className="relative isolate overflow-hidden border-b border-border/60">
-        <div className="grid-pattern pointer-events-none absolute inset-0 -z-20 opacity-50" />
-        <div className="gradient-mesh pointer-events-none absolute inset-0 -z-20 opacity-40" />
-        <div className="pointer-events-none absolute -left-40 -top-24 -z-10 h-[28rem] w-[28rem] animate-float rounded-full bg-primary/15 blur-[110px]" />
-        <div className="pointer-events-none absolute -bottom-40 -right-32 -z-10 h-[28rem] w-[28rem] animate-float-slow rounded-full bg-gold/15 blur-[110px]" />
+      <section className="relative isolate overflow-hidden bg-deep text-white">
+        <img src="/images/tangail-fields.jpg" alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-deep/95 via-deep/75 to-deep/40" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-deep to-transparent" />
 
-        <div className="container-page grid items-center gap-14 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
-          <div>
-            <Reveal variant="down">
-              <div className="glass mb-7 inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                </span>
-                <Leaf className="h-3.5 w-3.5" /> {t('About the platform')}
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.1}>
-              <h1 className="text-balance text-4xl font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[3.4rem]">
-                {t('Building a more accountable Tangail,')}{' '}
-                <span className="text-gradient">{t('together')}</span>
-              </h1>
-              <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {t('Tangail Watch is an independent, community-powered civic platform where citizens can report local problems, follow their progress, and keep neighbours informed.')}
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild className="rounded-full">
-                  <Link to="/report-issue">{t('Report an issue')}<ArrowUpRight /></Link>
-                </Button>
-                <Button asChild variant="outline" className="rounded-full">
-                  <Link to="/reports">{t('Browse reports')}</Link>
-                </Button>
-              </div>
-              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium text-muted-foreground">
-                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" />{t('Moderated submissions')}</span>
-                <span className="inline-flex items-center gap-2"><Users className="h-4 w-4 text-primary" />{t('Community powered')}</span>
-                <span className="inline-flex items-center gap-2"><Lock className="h-4 w-4 text-primary" />{t('Private by default')}</span>
-              </div>
-            </Reveal>
+        <div className="container-page grid gap-14 py-24 lg:grid-cols-12 lg:items-center lg:py-32">
+          <div className="lg:col-span-7">
+            <h1 className="text-5xl font-medium leading-[1] tracking-[-0.045em] sm:text-6xl lg:text-[4.75rem]">
+              <span className="block">{t('Building a more accountable Tangail,')}</span>
+              <span className="block text-white/45">{t('together')}</span>
+            </h1>
+            <p className="mt-8 max-w-xl text-pretty text-base leading-relaxed text-white/70 sm:text-lg">
+              {t('Tangail Watch is an independent, community-powered civic platform where citizens can report local problems, follow their progress, and keep neighbours informed.')}
+            </p>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <PillLink to="/report-issue">{t('Report an issue')}</PillLink>
+              <Button asChild variant="ghost" size="lg" className="h-14 rounded-full px-6 text-[15px] text-white hover:bg-white/10 hover:text-white">
+                <Link to="/reports">{t('Browse reports')}</Link>
+              </Button>
+            </div>
+            <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/60">
+              <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-300" aria-hidden />{t('Moderated submissions')}</li>
+              <li className="flex items-center gap-2"><Users className="h-4 w-4 text-emerald-300" aria-hidden />{t('Community powered')}</li>
+              <li className="flex items-center gap-2"><Lock className="h-4 w-4 text-emerald-300" aria-hidden />{t('Private by default')}</li>
+            </ul>
           </div>
 
-          {/* Layered editorial collage */}
-          <Reveal variant="scale" delay={0.2} duration={0.85} className="relative mx-4 lg:mx-0">
-            <div className="pointer-events-none absolute -inset-5 -z-10 rounded-[2.75rem] border border-dashed border-primary/25 animate-spin-slow" />
-            <div className="pointer-events-none absolute -inset-10 -z-20 rounded-full bg-primary/10 blur-3xl" />
-
-            <div className="relative h-[360px] overflow-hidden rounded-[2rem] border border-border/60 shadow-[0_30px_70px_-35px_rgba(6,78,59,0.55)] sm:h-[440px]">
-              <img src="/images/tangail-fields.jpg" alt={t('Lush rice fields in Tangail')} className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-deep/65 via-deep/5 to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3 text-white">
-                <div>
-                  <p className="text-lg font-bold">{t('Our home, our responsibility')}</p>
-                  <p className="mt-0.5 text-xs text-white/70">{t('Tangail · Bangladesh')}</p>
+          <div className="glass-dark overflow-hidden rounded-3xl border border-white/10 lg:col-span-5">
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-6 py-4">
+              <span className="text-sm font-medium text-white/85">{t('At a glance')}</span>
+              <span className="inline-flex items-center gap-2 text-xs text-white/60">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300 motion-reduce:animate-none" aria-hidden /> {t('Live updates')}
+              </span>
+            </div>
+            <dl className="grid grid-cols-2">
+              {impact.map((item) => (
+                <div key={item.label} className="border-white/10 p-6 even:border-l [&:nth-child(n+3)]:border-t">
+                  <dt className="flex items-center gap-1.5 text-xs font-medium text-white/60">
+                    {renderIcon(item.icon, 'h-3.5 w-3.5 shrink-0 text-emerald-300')}<span className="truncate">{item.label}</span>
+                  </dt>
+                  <dd className="mt-3 text-4xl font-light tabular-nums tracking-tight sm:text-5xl">{statsLoading ? '—' : <CountUp value={item.value ?? 0} />}</dd>
                 </div>
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/30 bg-white/15 backdrop-blur">
-                  <MapPin className="h-4 w-4" />
-                </span>
-              </div>
-            </div>
-
-            <div className="image-zoom absolute -bottom-6 -left-4 hidden h-40 w-44 overflow-hidden rounded-2xl border-4 border-background shadow-xl sm:block lg:-left-8 lg:w-52">
-              <img src="/images/tangail-misty.jpg" alt={t('Misty morning over the countryside')} className="h-full w-full object-cover" />
-            </div>
-
-            <div className="glass absolute -right-2 -top-5 w-48 rounded-2xl p-4 shadow-xl sm:-right-6 sm:w-56">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary"><Users className="h-4 w-4" /></span>
-              <p className="mt-3 text-lg font-extrabold leading-tight tracking-tight">{t('By the people')}</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{t('For every neighbourhood in Tangail.')}</p>
-            </div>
-
-            <div className="gradient-mesh-dark absolute -bottom-4 -right-2 w-48 overflow-hidden rounded-2xl bg-deep p-4 text-white shadow-xl sm:-right-6 sm:w-56">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> {t('Community powered')}
-              </div>
-              <p className="mt-3 text-2xl font-extrabold tracking-tight">12</p>
-              <p className="mt-0.5 text-[11px] text-white/60">{t('12 upazilas · one community')}</p>
-            </div>
-          </Reveal>
+              ))}
+            </dl>
+            <p className="flex items-center gap-2 border-t border-white/10 px-6 py-4 text-xs text-white/60">
+              <MapPin className="h-3.5 w-3.5 text-emerald-300" aria-hidden /> {t('Tangail · Bangladesh')}
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* ------------------------------- Impact ---------------------------------- */}
-      <section className="relative overflow-hidden bg-deep py-16 text-white lg:py-20">
+      {/* ------------------------------ Manifesto -------------------------------- */}
+      <section className="container-page py-16 lg:py-24">
+        <Reveal className="mx-auto max-w-4xl text-center">
+          <span className="block text-7xl font-black leading-none text-primary/15 sm:text-8xl">“</span>
+          <h2 className="-mt-6 text-balance text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl lg:text-4xl">
+            {t('A shared picture of local issues helps neighbours, moderators and authorities understand what needs attention — and what is already improving.')}
+          </h2>
+          <p className="mt-6 text-[11px] font-extrabold uppercase tracking-[0.22em] text-primary">{t('Our mission')}</p>
+        </Reveal>
+      </section>
+
+      {/* -------------------------------- Impact --------------------------------- */}
+      <section className="relative overflow-hidden bg-deep py-14 text-white lg:py-16">
         <div className="gradient-mesh-dark pointer-events-none absolute inset-0 opacity-90" />
         <div className="noise-layer" />
         <div className="container-page relative">
-          <Reveal>
-            <p className="mb-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-emerald-300">
-              <span className="h-px w-7 bg-emerald-300/60" /> {t('Impact in numbers')}
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-emerald-300">{t('Impact in numbers')}</p>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{t('A picture built by the community')}</h2>
+            </div>
+            <p className="max-w-md text-xs leading-relaxed text-white/55">
+              {t('Figures come from reports approved by moderators. Sample data is clearly labelled and not real incidents.')}
             </p>
-            <h2 className="max-w-2xl text-balance text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl">
-              {t('A picture built by the community')}
-            </h2>
-            <p className="mt-4 max-w-2xl text-pretty text-sm leading-relaxed text-white/65">
-              {t('A shared picture of local issues helps neighbours, moderators and authorities understand what needs attention — and what is already improving.')}
-            </p>
-          </Reveal>
-
-          <Stagger className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5" stagger={0.1}>
+          </div>
+          <Stagger className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 lg:grid-cols-4" stagger={0.08}>
             {impact.map((item) => (
               <StaggerItem key={item.label}>
-                <div className="glass-dark rounded-2xl p-5 transition-transform duration-500 hover:-translate-y-1">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-emerald-300">{renderIcon(item.icon, 'h-5 w-5')}</span>
-                  <p className="mt-5 text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
-                    {statsLoading ? '—' : <CountUp value={item.value ?? 0} />}
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-white/60">{item.label}</p>
+                <div className="group relative h-full bg-deep/85 p-5 transition-colors hover:bg-white/[0.07] sm:p-6">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-emerald-300 ring-1 ring-inset ring-white/10">{renderIcon(item.icon, 'h-5 w-5')}</span>
+                  <p className="mt-4 text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">{statsLoading ? '—' : <CountUp value={item.value ?? 0} />}</p>
+                  <p className="mt-1 text-xs font-medium text-white/55">{item.label}</p>
+                  <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-400/40 to-emerald-300 transition-all duration-700"
+                      style={{ width: `${Math.max(0, Math.min(100, ((item.value || 0) / maxImpact) * 100))}%` }}
+                    />
+                  </div>
                 </div>
               </StaggerItem>
             ))}
           </Stagger>
-
-          <p className="mt-7 text-center text-[11px] text-white/45">
-            {t('Figures come from reports approved by moderators. Sample data is clearly labelled and not real incidents.')}
-          </p>
         </div>
       </section>
 
@@ -287,36 +291,37 @@ export default function AboutPage() {
           description={t('Three promises shape every decision we make.')}
           align="center"
         />
-        <Stagger className="mx-auto mt-10 grid max-w-5xl gap-5 sm:grid-cols-3" stagger={0.12}>
+        <Stagger className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-2" stagger={0.12}>
           {values.map((value, index) => (
-            <StaggerItem key={value.title}>
-              <div className="premium-card group relative h-full overflow-hidden rounded-[1.5rem] p-6">
-                <div className={`pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-gradient-to-br ${value.tone} blur-2xl transition-transform duration-700 group-hover:scale-150`} />
-                <span className="relative text-[11px] font-extrabold tracking-[0.2em] text-primary/60">0{index + 1}</span>
-                <div className="relative mt-5 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary ring-1 ring-primary/10 transition-transform duration-500 group-hover:scale-110">
-                  {renderIcon(value.icon, 'h-5 w-5')}
+            <StaggerItem key={value.title} className={index === 0 ? 'md:col-span-2' : ''}>
+              <div className="premium-card group relative h-full overflow-hidden rounded-[1.5rem] p-6 sm:p-8">
+                <div className={cn('pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-gradient-to-br blur-2xl transition-transform duration-700 group-hover:scale-150', value.tone)} />
+                <div className="relative flex items-start gap-5">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary ring-1 ring-primary/10 transition-transform duration-500 group-hover:scale-110 sm:h-16 sm:w-16">
+                    {renderIcon(value.icon, 'h-6 w-6')}
+                  </span>
+                  <div>
+                    <span className="text-[11px] font-extrabold tracking-[0.2em] text-primary/60">0{index + 1}</span>
+                    <h3 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">{value.title}</h3>
+                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{value.description}</p>
+                  </div>
                 </div>
-                <h3 className="relative mt-5 text-lg font-bold">{value.title}</h3>
-                <p className="relative mt-2 text-sm leading-relaxed text-muted-foreground">{value.description}</p>
               </div>
             </StaggerItem>
           ))}
         </Stagger>
       </section>
 
-      {/* -------------------------------- Story ---------------------------------- */}
+      {/* ------------------------------- Pillars ---------------------------------- */}
       <section className="relative overflow-hidden border-y border-border/60 bg-muted/35 py-16 lg:py-24">
-        <div className="container-page grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="container-page grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <Reveal variant="left">
-            <div className="image-zoom relative h-[300px] overflow-hidden rounded-[2rem] border border-border/60 shadow-xl sm:h-[400px]">
+            <div className="image-zoom relative h-[320px] overflow-hidden rounded-[2rem] border border-border/60 shadow-xl sm:h-[420px]">
               <img src="/images/hero-nature-poster.jpg" alt={t("Aerial view of Tangail's green landscape")} className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-deep/75 via-deep/10 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-deep/80 via-deep/10 to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 text-white">
-                <p className="text-xl font-bold">{t('Our home, our responsibility')}</p>
+                <p className="text-xl font-extrabold">{t('Our home, our responsibility')}</p>
                 <p className="mt-1 text-xs text-white/70">{t('Tangail district · Bangladesh')}</p>
-              </div>
-              <div className="absolute right-5 top-5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur">
-                {t('Made with')} ♥ {t('for a better Tangail')}
               </div>
             </div>
           </Reveal>
@@ -327,152 +332,176 @@ export default function AboutPage() {
               title={<>{t('Small actions,')}{' '}<span className="text-gradient">{t('visible change')}</span></>}
               description={t('A shared picture of local issues helps neighbours, moderators and authorities understand what needs attention — and what is already improving.')}
             />
-            <Stagger className="mt-8 grid gap-3 sm:grid-cols-3" stagger={0.1}>
-              {pillars.map((item) => (
-                <StaggerItem key={item.label}>
-                  <div className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card/80 p-4 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-md">
-                    <span className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                    <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">{renderIcon(item.icon, 'h-4 w-4')}</span>
-                    <p className="mt-3 text-lg font-extrabold tracking-tight">{item.value}</p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{item.label}</p>
+            <div className="relative mt-8 space-y-3 pl-12">
+              <span className="pointer-events-none absolute bottom-10 left-4 top-8 w-px bg-gradient-to-b from-primary/15 via-primary/40 to-primary/10" />
+              {pillars.map((item, index) => (
+                <Reveal key={item.label} delay={index * 0.08}>
+                  <div className="group relative flex items-start gap-4 rounded-2xl border border-border/60 bg-card/80 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
+                    <span className="absolute -left-12 top-4 grid h-8 w-8 place-items-center rounded-full border-2 border-primary/40 bg-card text-primary ring-4 ring-primary/5">
+                      {renderIcon(item.icon, 'h-3.5 w-3.5')}
+                    </span>
+                    <span className="text-[11px] font-extrabold text-primary/60">0{index + 1}</span>
+                    <div>
+                      <p className="text-base font-extrabold tracking-tight">{item.value} <span className="text-sm font-semibold text-muted-foreground">· {item.label}</span></p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.detail}</p>
+                    </div>
                   </div>
-                </StaggerItem>
+                </Reveal>
               ))}
-            </Stagger>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ------------------------------- Policies --------------------------------- */}
-      <section className="container-page py-16 lg:py-24">
+      <section id="policies" className="container-page scroll-mt-24 py-24 lg:py-36">
+
         <SectionHeading
-          eyebrow={t('The details')}
-          title={<>{t('Guidelines &')}{' '}<span className="text-gradient">{t('policies')}</span></>}
+          eyebrow={t('')}
+          title={<>{t('Guidelines &')} {t('policies')}</>}
           description={t('Everything you need to know about reporting responsibly on Tangail Watch.')}
-          align="center"
         />
 
-        <Reveal className="mx-auto mt-10 max-w-5xl">
-          <div className="glass flex items-start gap-3 rounded-2xl border-amber-300/50 p-5 text-amber-900 dark:text-amber-200 sm:p-6">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-100 dark:bg-amber-900/40"><AlertTriangle className="h-5 w-5" /></div>
-            <div>
-              <p className="font-bold">{t('Not an official government website')}</p>
-              <p className="mt-1 text-sm leading-relaxed text-amber-900/75 dark:text-amber-200/75">
-                {t('Tangail Watch is independent and has no government affiliation. It is not an emergency service.')}
-              </p>
+        <div role="note" className="mt-12 flex gap-4 rounded-2xl border border-amber-300/50 border-l-4 border-l-amber-500 bg-amber-50/60 p-5 text-amber-900 sm:p-6 dark:border-amber-500/20 dark:border-l-amber-500 dark:bg-amber-950/20 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden />
+          <div>
+            <p className="text-sm font-semibold">{t('Not an official government website')}</p>
+            <p className="mt-1 text-sm leading-relaxed text-amber-900/80 dark:text-amber-200/80">{t('Tangail Watch is independent and has no government affiliation. It is not an emergency service.')}</p>
+          </div>
+        </div>
+
+        <div className="mt-10 grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12">
+          <div role="tablist" aria-label={t('Guidelines & policies')} className="scrollbar-slim flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+            {sections.map((section, index) => {
+              const isActive = index === activeSection;
+              return (
+                <button
+                  key={section.id}
+                  id={`policy-tab-${index}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`policy-panel-${section.id}`}
+                  tabIndex={isActive ? 0 : -1}
+                  onClick={() => setActiveSection(index)}
+                  onKeyDown={(event) => onTabKeyDown(event, index)}
+                  className={cn(
+                    'focus-ring flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition-colors motion-reduce:transition-none lg:w-full',
+                    isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                  )}
+                >
+                  {renderIcon(section.icon, 'h-4 w-4 shrink-0')}
+                  <span className="whitespace-nowrap">{section.title}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            key={active.id}
+            id={`policy-panel-${active.id}`}
+            role="tabpanel"
+            aria-labelledby={`policy-tab-${activeSection}`}
+            className="rounded-3xl border border-border/60 bg-card p-6 sm:p-9"
+          >
+            <div className="flex items-center gap-4">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary">{renderIcon(active.icon, 'h-5 w-5')}</span>
+              <h3 className="text-2xl font-semibold tracking-tight">{active.title}</h3>
+            </div>
+
+            <ul className="mt-6 divide-y divide-border/60">
+              {active.content.map((line) => (
+                <li key={line} className="flex gap-4 py-4">
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
+                  <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{line}</p>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 flex items-center justify-between gap-3 border-t border-border/60 pt-5">
+              <button
+                type="button"
+                disabled={activeSection === 0}
+                onClick={() => setActiveSection((index) => index - 1)}
+                className="focus-ring inline-flex items-center gap-1 rounded text-sm font-medium text-muted-foreground transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden /> {t('Previous')}
+              </button>
+              <span className="flex items-center gap-3">
+                <span className="h-px w-16 overflow-hidden bg-border" aria-hidden>
+                  <span className="block h-full bg-primary transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${((activeSection + 1) / sections.length) * 100}%` }} />
+                </span>
+                <span className="text-sm tabular-nums text-muted-foreground">{activeSection + 1} / {sections.length}</span>
+              </span>
+              <button
+                type="button"
+                disabled={activeSection === sections.length - 1}
+                onClick={() => setActiveSection((index) => index + 1)}
+                className="focus-ring inline-flex items-center gap-1 rounded text-sm font-medium text-muted-foreground transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+              >
+                {t('Next')} <ChevronRight className="h-4 w-4" aria-hidden />
+              </button>
             </div>
           </div>
-        </Reveal>
+        </div>
+      </section>
 
-        <Reveal delay={0.1} className="mx-auto mt-6 max-w-5xl">
-          <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-            {/* Section navigation */}
-            <div
-              role="tablist"
-              aria-label={t('Guidelines & policies')}
-              className="scrollbar-slim flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
-            >
-              {sections.map((section, index) => {
-                const isActive = index === activeSection;
-                return (
-                  <button
-                    key={section.id}
-                    id={`policy-tab-${index}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-controls={`policy-panel-${section.id}`}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => setActiveSection(index)}
-                    onKeyDown={(event) => onTabKeyDown(event, index)}
-                    className={cn(
-                      'flex shrink-0 items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left text-xs font-bold transition-all duration-300 lg:w-full',
-                      isActive
-                        ? 'border-primary/40 bg-primary/10 text-primary shadow-sm'
-                        : 'border-border/60 bg-card/70 text-muted-foreground hover:border-primary/25 hover:text-primary',
-                    )}
-                  >
-                    <span className={cn('grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors', isActive ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
-                      {renderIcon(section.icon, 'h-3.5 w-3.5')}
-                    </span>
-                    <span className="whitespace-nowrap">{section.title}</span>
-                    <ChevronRight className={cn('ml-auto hidden h-3.5 w-3.5 transition-transform lg:block', isActive && 'translate-x-0.5')} />
-                  </button>
-                );
-              })}
-            </div>
 
-            {/* Section content */}
-            <div
-              key={active.id}
-              id={`policy-panel-${active.id}`}
-              role="tabpanel"
-              aria-labelledby={`policy-tab-${activeSection}`}
-              className="premium-card relative overflow-hidden rounded-[1.5rem] p-5 hover:!translate-y-0 sm:p-7"
-            >
-              <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
-              <div className="relative flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">{renderIcon(active.icon, 'h-5 w-5')}</span>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">{t('Policy')}</p>
-                  <h3 className="text-xl font-bold tracking-tight">{active.title}</h3>
-                </div>
-              </div>
-
-              <div className="relative mt-6 space-y-2.5">
-                {active.content.map((line) => (
-                  <div key={line} className="flex gap-3 rounded-xl border border-border/60 bg-card/60 p-3.5">
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><Check className="h-3 w-3" /></span>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{line}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="relative mt-6 flex items-center justify-between gap-3 border-t border-border/60 pt-4">
-                <button
-                  type="button"
-                  disabled={activeSection === 0}
-                  onClick={() => setActiveSection((index) => index - 1)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-muted-foreground transition hover:text-primary disabled:pointer-events-none disabled:opacity-40"
-                >
-                  <ChevronLeft className="h-4 w-4" /> {t('Previous')}
-                </button>
-                <span className="text-xs font-semibold tabular-nums text-muted-foreground">{activeSection + 1} / {sections.length}</span>
-                <button
-                  type="button"
-                  disabled={activeSection === sections.length - 1}
-                  onClick={() => setActiveSection((index) => index + 1)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-muted-foreground transition hover:text-primary disabled:pointer-events-none disabled:opacity-40"
-                >
-                  {t('Next')} <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
+      {/* --------------------------------- FAQ ------------------------------------ */}
+      <section className="container-page py-16 lg:py-20">
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <div>
+            <SectionHeading
+              eyebrow={t('Common questions')}
+              title={<span className="text-gradient">{t('Good to know')}</span>}
+              description={t('A few quick answers about how Tangail Watch works.')}
+            />
+            <div className=" mt-8 hidden rounded-2xl p-5 lg:block">
+              <p className="text-sm font-extrabold">{t('Still have questions?')}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{t('Reach the team through the contact policy.')}</p>
+              <Button variant="outline" className="mt-4 h-10 rounded-xl" onClick={goToContact}>
+                <Mail className="h-4 w-4" /> {t('Contact')}
+              </Button>
             </div>
           </div>
-        </Reveal>
+          <Reveal variant="right">
+            <Accordion type="single" collapsible className="space-y-3">
+              {faqs.map((faq, index) => (
+                <AccordionItem key={faq.q} value={`faq-${index}`} className="premium-card overflow-hidden rounded-2xl border border-border/60 px-5">
+                  <AccordionTrigger className="py-5 text-left text-sm font-extrabold hover:no-underline">
+                    {faq.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+                    {faq.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </Reveal>
+        </div>
       </section>
 
       {/* --------------------------------- CTA ------------------------------------ */}
       <section className="container-page pb-16 lg:pb-24">
         <Reveal variant="scale">
-          <div className="gradient-mesh-dark relative isolate overflow-hidden rounded-[2rem] bg-deep px-6 py-12 text-center text-white sm:px-12 lg:py-16">
+          <div className="gradient-mesh-dark relative isolate overflow-hidden rounded-[2rem] bg-deep px-6 py-14 text-center text-white sm:px-12 lg:py-20">
             <div className="noise-layer -z-10" />
             <div className="pointer-events-none absolute -left-20 -top-20 -z-10 h-64 w-64 animate-pulse-glow rounded-full bg-emerald-400/25 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -right-16 -z-10 h-64 w-64 animate-float rounded-full bg-amber-300/20 blur-3xl" />
-            <p className="mb-4 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300">
+            <span className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.22em] text-emerald-300">
               <span className="h-px w-6 bg-emerald-300/60" /> {t('Community powered')}
-            </p>
-            <h2 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+            </span>
+            <h2 className="mt-4 text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
               {t('Ready to make a difference?')}
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-pretty text-sm leading-relaxed text-white/65 sm:text-base">
               {t('Small steps today shape the Tangail of tomorrow. Start with one report.')}
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Button asChild className="rounded-full">
+              <Button asChild className="h-12 rounded-full bg-white px-6 text-primary shadow-xl hover:bg-white/90">
                 <Link to="/report-issue">{t('Report an issue')}<ArrowUpRight /></Link>
               </Button>
-              <Button asChild variant="outline" className="rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white">
+              <Button asChild variant="outline" className="h-12 rounded-full border-white/25 bg-white/10 px-6 text-white hover:bg-white/20 hover:text-white">
                 <Link to="/map">{t('Open interactive map')}</Link>
               </Button>
             </div>

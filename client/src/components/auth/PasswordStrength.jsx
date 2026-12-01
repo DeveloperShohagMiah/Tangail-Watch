@@ -22,7 +22,7 @@ export function PasswordStrength({ password = '', confirm = '' }) {
       animate={{ opacity: 1, height: 'auto' }}
       className="overflow-hidden"
     >
-      <div className="space-y-2.5 rounded-xl border border-border/70 bg-muted/40 p-3.5">
+      <div className="space-y-2.5 rounded-md border border-border/70 bg-muted/40 p-3.5">
         <div className="flex items-center justify-between text-[11px] font-bold">
           <span className="text-muted-foreground">{t('Password strength')}</span>
           <span className={cn(score === 3 ? 'text-emerald-600' : score === 2 ? 'text-amber-600' : 'text-rose-500')}>{label}</span>

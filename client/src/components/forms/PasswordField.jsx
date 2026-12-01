@@ -1,6 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form.jsx';
 import { Input } from '@/components/ui/input.jsx';
+import { cn } from '@/lib/utils.js';
 
 import { t } from '@/utils/localization.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
@@ -19,6 +20,7 @@ export function PasswordField({
   showPassword,
   onToggle,
   description,
+  icon: Icon,
 }) {
   return (
     <FormField
@@ -31,12 +33,13 @@ export function PasswordField({
             {required && <span className="ml-0.5 text-destructive">*</span>}
           </FormLabel>
           <div className="relative">
+            {Icon && <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />}
             <FormControl>
               <Input
                 type={showPassword ? 'text' : 'password'}
                 placeholder={placeholder}
                 autoComplete={autoComplete}
-                className="pr-11"
+                className={cn('pr-11', Icon && 'pl-10')}
                 {...field}
                 value={field.value ?? ''}
               />

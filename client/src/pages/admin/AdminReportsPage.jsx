@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
-import { Search, CheckCircle2, XCircle, ShieldCheck, Eye, MoreHorizontal } from 'lucide-react';
+import { toast } from '@/lib/toast.jsx';
+import { Search, CheckCircle2, XCircle, ShieldCheck, Eye, MoreHorizontal, Tags } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Input } from '@/components/ui/input.jsx';
 import { Card, CardContent } from '@/components/ui/card.jsx';
@@ -29,6 +29,7 @@ import { STATUSES } from '@/lib/constants.js';
 import { formatDate, errorMessage } from '@/lib/utils.js';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
+import DashboardPageHeader from '@/components/dashboard/DashboardPageHeader.jsx';
 export default function AdminReportsPage() {
   const { t } = useLanguage();
   const [searchParams] = useSearchParams();
@@ -68,25 +69,36 @@ export default function AdminReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div><h2 className="text-2xl font-bold tracking-tight">{t("Report management")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Review, moderate and track every submission.")}</p></div>
+      <DashboardPageHeader title={t('Report management')} description={t('Review, moderate and track every submission.')} icon={ShieldCheck} />
 
       <Card>
-        <CardContent className="p-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="relative sm:col-span-2 lg:col-span-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search reports…")} className="pl-9" />
+        <CardContent className="p-4 sm:p-5">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-2">
+              <label className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground" htmlFor="admin-search">{t('Search')}</label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input id="admin-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Search reports…')} className="pl-9" />
+              </div>
             </div>
             <FilterSelect
+              id="admin-status"
+              label={t('Status')}
+              className="h-12"
+              icon={ShieldCheck}
               value={status}
               onValueChange={(value) => { setStatus(value); setPage(1); }}
               ariaLabel={t('Status filter')}
               options={[
                 { value: '', label: t('All statuses') },
-                ...STATUSES.map((item) => ({ value: item.value, label: item.label })),
+                ...STATUSES.map((item) => ({ value: item.value, label: t(item.label) })),
               ]}
             />
             <FilterSelect
+              id="admin-category"
+              label={t('Category')}
+              className="h-12"
+              icon={Tags}
               value={category}
               onValueChange={(value) => { setCategory(value); setPage(1); }}
               ariaLabel={t('Category filter')}
@@ -96,6 +108,10 @@ export default function AdminReportsPage() {
               ]}
             />
             <FilterSelect
+              id="admin-approval"
+              label={t('Approval')}
+              className="h-12"
+              icon={CheckCircle2}
               value={approval}
               onValueChange={(value) => { setApproval(value); setPage(1); }}
               ariaLabel={t('Approval filter')}
@@ -137,7 +153,7 @@ export default function AdminReportsPage() {
                         {report.abuseReports?.length > 0 && <Badge variant="destructive" className="text-[10px]">{report.abuseReports.length} flags</Badge>}
                       </div>
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{report.category?.name || '—'}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{report.category ? t(report.category.name) : '—'}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{report.submittedBy?.name || '—'}</TableCell>
                     <TableCell><StatusBadge status={report.status} /></TableCell>
                     <TableCell className="text-sm text-muted-foreground">{formatDate(report.createdAt)}</TableCell>

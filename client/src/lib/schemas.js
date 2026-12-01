@@ -38,6 +38,22 @@ export const createLoginSchema = () =>
     rememberMe: z.boolean().optional().default(false),
   });
 
+export const createForgotPasswordSchema = () =>
+  z.object({
+    email: z.string().trim().min(1, message('Email is required')).email(message('Enter a valid email address')),
+  });
+
+export const createResetPasswordSchema = () =>
+  z
+    .object({
+      password: password(),
+      confirmPassword: z.string().min(1, message('Confirm your password')),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: message('Passwords do not match'),
+      path: ['confirmPassword'],
+    });
+
 export const createRegisterSchema = () =>
   z
     .object({
@@ -48,6 +64,23 @@ export const createRegisterSchema = () =>
       locality: z.string().trim().max(160).optional().default(''),
       upazila: z.string().trim().max(120).optional().default(''),
       acceptTerms: z.boolean().refine((value) => value === true, message('Please accept the terms to continue')),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: message('Passwords do not match'),
+      path: ['confirmPassword'],
+    });
+
+export const createAdminUserSchema = () =>
+  z
+    .object({
+      name: z.string().trim().min(2, message('Enter the full name')).max(100),
+      email: z.string().trim().min(1, message('Email is required')).email(message('Enter a valid email address')),
+      password: password(),
+      confirmPassword: z.string().min(1, message('Confirm your password')),
+      role: z.enum(['citizen', 'moderator', 'admin']).default('citizen'),
+      locality: z.string().trim().max(160).optional().default(''),
+      upazila: z.string().trim().max(120).optional().default(''),
+      isVerified: z.boolean().default(true),
     })
     .refine((data) => data.password === data.confirmPassword, {
       message: message('Passwords do not match'),

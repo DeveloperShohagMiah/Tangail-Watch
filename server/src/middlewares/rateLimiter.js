@@ -14,6 +14,14 @@ export const authLimiter = rateLimit({
   skipSuccessfulRequests: true,
 });
 
+// Count every attempt (including "successful" generic responses) so reset
+// endpoints cannot be used for email enumeration or token guessing.
+export const passwordResetLimiter = rateLimit({
+  ...base,
+  windowMs: 60 * 60 * 1000,
+  limit: config.isProduction ? 5 : 50,
+});
+
 export const submitLimiter = rateLimit({
   ...base,
   windowMs: 60 * 60 * 1000,

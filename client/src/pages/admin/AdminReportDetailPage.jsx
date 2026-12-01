@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast.jsx';
 import { ArrowLeft, CheckCircle2, ShieldCheck, XCircle, Save, Trash2, Lock, Camera, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx';
@@ -138,7 +138,7 @@ export default function AdminReportDetailPage() {
                 <div><p className="text-muted-foreground">{t("Upazila")}</p><p className="font-medium">{report.upazila || '—'}</p></div>
                 <div><p className="text-muted-foreground">{t("Union / Ward")}</p><p className="font-medium">{report.unionOrWard || '—'}</p></div>
                 <div><p className="text-muted-foreground">{t("Locality")}</p><p className="font-medium">{report.locality || '—'}</p></div>
-                <div><p className="text-muted-foreground">{t("Priority")}</p><p className="font-medium capitalize">{report.priority}</p></div>
+                <div><p className="text-muted-foreground">{t("Priority")}</p><p className="font-medium capitalize">{t(report.priority)}</p></div>
                 <div><p className="text-muted-foreground">{t("Observed")}</p><p className="font-medium">{formatDate(report.dateObserved)}</p></div>
                 <div><p className="text-muted-foreground">{t("Visibility")}</p><p className="font-medium capitalize">{report.visibility}</p></div>
               </div>
@@ -167,7 +167,7 @@ export default function AdminReportDetailPage() {
             <CardContent>
               <Form {...statusForm}>
                 <form onSubmit={statusForm.handleSubmit(onStatus)} className="space-y-4">
-                  <FormSelect control={statusForm.control} name="status" label={t("New status")} options={STATUSES.map((s) => ({ value: s.value, label: s.label }))} required />
+                  <FormSelect control={statusForm.control} name="status" label={t("New status")} options={STATUSES.map((s) => ({ value: s.value, label: t(s.label) }))} required />
                   <FormTextarea control={statusForm.control} name="message" label={t("Public update message")} placeholder={t("Optional message shown to the reporter and public timeline")} rows={3} />
                   <FormTextarea control={statusForm.control} name="note" label={t("Internal note (private)")} placeholder={t("Only staff can see this")} rows={3} />
                   <Button type="submit" className="w-full" disabled={updating}>{updating ? t("Updating…") : t("Apply status update")}</Button>
