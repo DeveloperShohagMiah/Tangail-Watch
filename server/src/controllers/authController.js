@@ -78,14 +78,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   const resetUrl = `${baseUrl}/reset-password?token=${token}&email=${encodeURIComponent(user.email)}`;
   const result = await sendPasswordResetEmail({ to: user.email, name: user.name, resetUrl });
 
-  const data = { delivered: result.delivered };
-  // In development (no SMTP) surface the link so the flow can be exercised.
-  if (!result.delivered && !config.isProduction) {
-    data.devToken = token;
-    data.devResetUrl = resetUrl;
-  }
-
-  sendSuccess(res, data, 'If an account exists, a reset link has been sent.');
+  sendSuccess(res, { delivered: result.delivered }, 'If an account exists, a reset link has been sent.');
 });
 
 export const resetPassword = asyncHandler(async (req, res) => {

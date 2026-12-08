@@ -147,11 +147,12 @@ export const createPasswordChangeSchema = () =>
 export const createCategorySchema = () =>
   z.object({
     name: z.string().trim().min(2, message('Enter a category name')).max(100),
+    // Blank is allowed — the server generates the slug from the name.
     slug: z
       .string()
       .trim()
       .toLowerCase()
-      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, message('Use lowercase letters, numbers and hyphens'))
+      .refine((value) => value === '' || /^[\p{L}\p{M}\p{N}]+(?:-[\p{L}\p{M}\p{N}]+)*$/u.test(value), message('Use lowercase letters, numbers and hyphens'))
       .optional()
       .default(''),
     description: z.string().trim().max(500).optional().default(''),

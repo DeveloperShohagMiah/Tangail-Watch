@@ -17,20 +17,12 @@ function getTransporter() {
   return transporter;
 }
 
-/**
- * Send a password-reset email. When SMTP is not configured we stay fully
- * functional in development by returning a preview link; production fails
- * loudly instead of silently losing the reset request.
- */
+/** Send a password-reset email through the configured SMTP server. */
 export async function sendPasswordResetEmail({ to, name, resetUrl }) {
   const transport = getTransporter();
 
   if (!transport) {
-    if (config.isProduction) {
-      throw ApiError.serviceUnavailable('Email delivery is not configured on this server');
-    }
-    console.info(`[auth] Password reset preview for ${to}: ${resetUrl}`);
-    return { delivered: false, previewUrl: resetUrl };
+    throw ApiError.serviceUnavailable('Email delivery is not configured on this server');
   }
 
   try {

@@ -13,27 +13,15 @@ import { Separator } from '@/components/ui/separator.jsx';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
 import DashboardPageHeader from '@/components/dashboard/DashboardPageHeader.jsx';
+import { applyPreferences, loadPreferences, savePreferences } from '@/lib/preferences.js';
+
 const settingsSchema = z.object({
   darkMode: z.boolean(),
   compact: z.boolean(),
   emailDigest: z.boolean(),
   safetyTips: z.boolean(),
+  notificationSound: z.boolean(),
 });
-
-const STORAGE_KEY = 'tangail-watch-preferences';
-
-export function applyPreferences(preferences) {
-  document.documentElement.classList.toggle('dark', Boolean(preferences.darkMode));
-  document.documentElement.dataset.compact = String(Boolean(preferences.compact));
-}
-
-export function loadPreferences() {
-  try {
-    return { darkMode: false, compact: false, emailDigest: true, safetyTips: true, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
-  } catch {
-    return { darkMode: false, compact: false, emailDigest: true, safetyTips: true };
-  }
-}
 
 export default function SettingsPage() {
   const { t } = useLanguage();
@@ -44,7 +32,7 @@ export default function SettingsPage() {
   }, []);
 
   const onSubmit = (values) => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
+    savePreferences(values);
     applyPreferences(values);
     toast.success(t("Preferences saved on this device"));
   };
@@ -63,6 +51,8 @@ export default function SettingsPage() {
               <FormSwitch control={form.control} name="compact" label={t("Compact layout")} description={t("Show more information in less space.")} />
               <Separator />
               <FormSwitch control={form.control} name="emailDigest" label={t("Notification digest")} description={t("Preference noted for future email updates. In-app notifications are always on.")} />
+              <Separator />
+              <FormSwitch control={form.control} name="notificationSound" label={t("Notification sound")} description={t("Play a short chime when a new notification arrives.")} />
               <Separator />
               <FormSwitch control={form.control} name="safetyTips" label={t("Show safety reminders")} description={t("Display community safety notices on report pages.")} />
               <div className="flex justify-end pt-2"><Button type="submit" disabled={!form.formState.isDirty}>{t("Save preferences")}</Button></div>

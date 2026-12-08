@@ -45,8 +45,7 @@ function PillLink({ to, children, tone = 'light' }) {
       asChild
       size="lg"
       className={cn(
-        'group h-14 rounded-full py-0 pl-7 pr-2 text-[15px] font-semibold shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)]',
-        light ? 'bg-white text-deep hover:bg-white/90' : 'bg-primary text-primary-foreground hover:bg-primary/90',
+        'group h-14 rounded-full py-0 pl-7 pr-2 text-[15px] font-semibold shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] bg-primary text-primary-foreground hover:bg-primary/90',
       )}
     >
       <Link to={to}>
@@ -72,7 +71,7 @@ function SectionHeader({ title, description, action }) {
 }
 
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { t, formatNumber } = useLanguage();
   const gallery = getGallery();
   const headlineOne = getHeadline();
   const heroVideoRef = useRef(null);
@@ -156,7 +155,7 @@ export default function HomePage() {
               initial="hidden"
               animate="visible"
               variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } }}
-              className="text-[clamp(2.5rem,11vw,3rem)] font-bold leading-[1.2] tracking-[-0.045em] text-white sm:text-7xl lg:text-[5.75rem]"
+              className="text-balance text-[clamp(2.5rem,6.5vw,5rem)] font-bold leading-[1.1] tracking-[-0.04em] text-white"
             >
               <span className="block">
                 {headlineOne.map((word, i) => (
@@ -200,7 +199,7 @@ export default function HomePage() {
                   {t('Live community map')}
                 </span>
                 <span className="text-sm tabular-nums text-white/60">
-                  {statsLoading ? '—' : stats.approved ?? 0} {t('Community reports')}
+                  {statsLoading ? '—' : formatNumber(stats.approved ?? 0)} {t('Community reports')}
                 </span>
               </div>
               <ReportMap reports={reports} height="440px" className="rounded-3xl" />
@@ -226,7 +225,7 @@ export default function HomePage() {
                   {statsLoading || statsError ? (
                     <Skeleton className="h-10 w-16 bg-white/10" />
                   ) : (
-                    <span className="text-4xl font-light tabular-nums tracking-tight text-white sm:text-5xl">{Number(stat.value ?? 0).toLocaleString()}</span>
+                    <span className="text-4xl font-light tabular-nums tracking-tight text-white sm:text-5xl">{formatNumber(stat.value ?? 0)}</span>
                   )}
                 </dd>
               </div>
@@ -235,7 +234,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {statsError ? (
+      {statsError && (
         <div className="container-page mt-6">
           <Alert variant="warning">
             <AlertTriangle className="h-4 w-4" />
@@ -246,8 +245,6 @@ export default function HomePage() {
             </AlertDescription>
           </Alert>
         </div>
-      ) : (
-        <p className="container-page mt-6 text-xs text-muted-foreground">{t('Figures come from reports approved by moderators. Sample data is clearly labelled and not real incidents.')}</p>
       )}
 
       {/* ------------------------------- Categories ------------------------------- */}

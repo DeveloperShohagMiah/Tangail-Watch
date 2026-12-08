@@ -97,7 +97,6 @@ const getSections = (t) => [
     title: t('Contact'),
     content: [
       t('For questions, feedback, or moderation requests, use the in-app “Report inappropriate” action on a report, or contact the platform administrator through the details published by your community organisation.'),
-      t('We do not publish a public email address in this demo to avoid unsolicited mail. Deployment operators should add their contact details here.'),
     ],
   },
 ];
@@ -260,7 +259,7 @@ export default function AboutPage() {
               <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{t('A picture built by the community')}</h2>
             </div>
             <p className="max-w-md text-xs leading-relaxed text-white/55">
-              {t('Figures come from reports approved by moderators. Sample data is clearly labelled and not real incidents.')}
+              {t('Figures come from reports approved by moderators.')}
             </p>
           </div>
           <Stagger className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 lg:grid-cols-4" stagger={0.08}>

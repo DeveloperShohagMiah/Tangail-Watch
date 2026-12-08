@@ -1,4 +1,12 @@
 import { chromium } from 'playwright';
+
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD to a real admin account before running sidebar-check.');
+  process.exit(1);
+}
+
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.addInitScript(() => localStorage.setItem('tangail-watch-language', 'en'));
@@ -6,8 +14,8 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 
 await page.goto('http://localhost:5173/login', { waitUntil: 'networkidle' });
-await page.getByLabel('Email address').fill('admin@tangailwatch.local');
-await page.getByLabel(/Password/).fill('Admin@12345');
+await page.getByLabel('Email address').fill(ADMIN_EMAIL);
+await page.getByLabel(/Password/).fill(ADMIN_PASSWORD);
 await page.getByRole('button', { name: /Sign in/ }).click();
 await page.waitForURL(/admin/);
 

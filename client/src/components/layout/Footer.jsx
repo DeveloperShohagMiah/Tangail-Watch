@@ -1,9 +1,12 @@
 import { useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUp, Globe2, Heart, MapPin, ShieldCheck } from 'lucide-react';
 import { Logo } from './Logo.jsx';
 import { Button } from '@/components/ui/button.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
+import { selectCurrentUser } from '@/features/auth/authSlice.js';
+import { canAccess, STAFF_ROLES } from '@/lib/permissions.js';
 
 const YEAR = new Date().getFullYear();
 
@@ -49,6 +52,8 @@ const linkClass = 'focus-ring rounded text-sm text-white/70 underline-offset-4 t
 
 export function Footer() {
   const { t, language } = useLanguage();
+  const user = useSelector(selectCurrentUser);
+  const isStaff = canAccess(STAFF_ROLES, user?.role);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const groups = useMemo(() => getGroups(t), [language]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -103,7 +108,19 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="flex flex-col gap-4 border-t border-white/10 pt-7 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {YEAR} Tangail Watch. {t('Built for the community.')}</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <p>© {YEAR} Tangail Watch. {t('Built for the community.')}</p>
+            {isStaff && (
+              <Link
+                to="/admin"
+                className="focus-ring group inline-flex items-center gap-2 rounded font-medium text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
+              >
+                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
+                {t('Admin console')}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+              </Link>
+            )}
+          </div>
           <p className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
             {t('Independent · Not an emergency service')}

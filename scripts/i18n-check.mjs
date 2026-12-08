@@ -1,6 +1,14 @@
 import { chromium } from 'playwright';
 
 const BASE = 'http://localhost:5173';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD to a real admin account before running i18n-check.');
+  process.exit(1);
+}
+
 const results = [];
 const errors = [];
 const check = (name, ok, detail = '') => {
@@ -54,8 +62,8 @@ try {
 
   // Login and dashboards in Bangla
   await waitReady('/login');
-  await page.locator('input[type="email"]').fill('admin@tangailwatch.local');
-  await page.locator('input[type="password"]').fill('Admin@12345');
+  await page.locator('input[type="email"]').fill(ADMIN_EMAIL);
+  await page.locator('input[type="password"]').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: /সাইন ইন/ }).click();
   await page.waitForURL(/\/admin/, { timeout: 15000, waitUntil: 'domcontentloaded' });
   check('admin dashboard in Bangla', (await page.locator('body').innerText()).includes('প্ল্যাটফর্ম'));

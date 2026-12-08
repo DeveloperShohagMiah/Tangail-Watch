@@ -12,6 +12,11 @@ const notificationSchema = new mongoose.Schema(
     },
     relatedReport: { type: mongoose.Schema.Types.ObjectId, ref: 'Report', default: null },
     isRead: { type: Boolean, default: false, index: true },
+    readAt: { type: Date, default: null },
+    // Staff acknowledgement is tracked separately so marking an item as read
+    // in the admin activity feed never changes the citizen's unread state.
+    isStaffRead: { type: Boolean, default: false, index: true },
+    staffReadAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

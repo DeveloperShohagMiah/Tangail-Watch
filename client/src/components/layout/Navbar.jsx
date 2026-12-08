@@ -2,19 +2,15 @@ import * as React from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { motion } from 'framer-motion';
-import { Menu, LogOut, LayoutDashboard, ShieldCheck, UserRound, ChevronDown, Home, FileText, Map, Info, Plus } from 'lucide-react';
+import { Menu, LogOut, Home, FileText, Map, Info, Plus } from 'lucide-react';
 import { toast } from '@/lib/toast.jsx';
 import { Button } from '@/components/ui/button.jsx';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet.jsx';
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
-  DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu.jsx';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar.jsx';
+import AccountMenu from './AccountMenu.jsx';
 import { Logo } from './Logo.jsx';
 import { useLogoutMutation } from '@/features/auth/authApi.js';
 import { selectCurrentUser, selectIsAuthenticated } from '@/features/auth/authSlice.js';
-import { getInitials, cn } from '@/lib/utils.js';
+import { cn } from '@/lib/utils.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
 
 import { t } from '@/utils/localization.js';
@@ -158,30 +154,7 @@ export function Navbar() {
                 <Link to="/report-issue"><Plus className="h-4 w-4" />{t("Report an issue")}</Link>
               </Button>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/70 p-1 pr-2.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <Avatar className="h-7 w-7">
-                      {user?.profileImage && <AvatarImage src={user.profileImage} alt="" />}
-                      <AvatarFallback>{getInitials(user?.name)}</AvatarFallback>
-                    </Avatar>
-                    <span className="hidden max-w-36 truncate text-sm font-medium xl:inline" title={user?.name}>{user?.name}</span>
-                    <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5 shadow-xl">
-                  <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user?.email}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => navigate('/dashboard')} className="rounded-lg"><LayoutDashboard className="h-4 w-4" />{t("My dashboard")}</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate('/dashboard/profile')} className="rounded-lg"><UserRound className="h-4 w-4" />{t("Profile")}</DropdownMenuItem>
-                  {isStaff && <DropdownMenuItem onClick={() => navigate('/admin')} className="rounded-lg"><ShieldCheck className="h-4 w-4" />{t("Admin panel")}</DropdownMenuItem>}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="rounded-lg text-destructive"><LogOut className="h-4 w-4" />{t("Sign out")}</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <AccountMenu />
             </>
           ) : (
             <>

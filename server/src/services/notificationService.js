@@ -17,8 +17,11 @@ export async function notifyUser({
   if (!recipient) return null;
 
   const notification = await Notification.create({ recipient, title, message, type, relatedReport });
-  const unreadCount = await Notification.countDocuments({ recipient, isRead: false });
-  publish(recipient, { type: 'notification', notification: serialize(notification), unreadCount });
+  const [unreadCount, readCount] = await Promise.all([
+    Notification.countDocuments({ recipient, isRead: false }),
+    Notification.countDocuments({ recipient, isRead: true }),
+  ]);
+  publish(recipient, { type: 'notification', notification: serialize(notification), unreadCount, readCount });
   return notification;
 }
 

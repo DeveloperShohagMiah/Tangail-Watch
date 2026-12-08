@@ -20,7 +20,7 @@ import { FormSelect } from '@/components/forms/FormSelect.jsx';
 import { FormSwitch } from '@/components/forms/FormSwitch.jsx';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
 import { EmptyState, ErrorState } from '@/components/common/StateViews.jsx';
-import { CategoryIcon, errorMessage } from '@/lib/utils.js';
+import { CategoryIcon, cn, errorMessage, slugify } from '@/lib/utils.js';
 import { createCategorySchema } from '@/lib/schemas.js';
 import { useZodResolver } from '@/hooks/useZodResolver.js';
 import { CATEGORY_ICON_OPTIONS } from '@/lib/constants.js';
@@ -39,18 +39,36 @@ export default function AdminCategoriesPage() {
   const [deleteCategory] = useAdminDelete();
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState(null);
+  const [slugEdited, setSlugEdited] = React.useState(false);
+  const [shaking, setShaking] = React.useState(false);
   const form = useForm({ resolver: useZodResolver(createCategorySchema), defaultValues: defaults });
+  const nameValue = form.watch('name');
+  const setSlugValue = form.setValue;
   const categories = data?.data || [];
   const parents = categories.filter((category) => !category.parentCategory);
 
+  // Keep the slug in sync with the title until the user customises it manually.
+  React.useEffect(() => {
+    if (slugEdited) return;
+    setSlugValue('slug', slugify(nameValue), { shouldValidate: true, shouldDirty: false });
+  }, [nameValue, slugEdited, setSlugValue]);
+
+  // Outside clicks must not dismiss the form — shake it to signal that.
+  const shakeForm = React.useCallback(() => {
+    setShaking(false);
+    window.requestAnimationFrame(() => setShaking(true));
+  }, []);
+
   const openCreate = () => {
     setEditing(null);
+    setSlugEdited(false);
     form.reset(defaults);
     setOpen(true);
   };
 
   const openEdit = (category) => {
     setEditing(category);
+    setSlugEdited(true);
     form.reset({
       name: category.name,
       slug: category.slug || '',
@@ -64,18 +82,25 @@ export default function AdminCategoriesPage() {
   };
 
   const onSubmit = async (values) => {
+    // Blank optional fields must not be sent as empty strings. An untouched
+    // auto-generated slug is left out so the API can generate a unique one.
+    const payload = {
+      ...values,
+      slug: slugEdited && values.slug ? values.slug : undefined,
+      parentCategory: values.parentCategory || null,
+    };
     try {
-      if (editing) await updateCategory({ id: editing.id, ...values }).unwrap();
-      else await createCategory(values).unwrap();
+      if (editing) await updateCategory({ id: editing.id, ...payload }).unwrap();
+      else await createCategory(payload).unwrap();
       toast.success(editing ? t("Category updated") : t("Category created"));
       setOpen(false);
     } catch (err) { toast.error(errorMessage(err)); }
   };
 
-  const onToggle = async (category) => {
+  const onToggle = async (category, isActive) => {
     try {
-      await updateCategory({ id: category.id, isActive: !category.isActive }).unwrap();
-      toast.success(category.isActive ? t("Category deactivated") : t("Category activated"));
+      await updateCategory({ id: category.id, isActive }).unwrap();
+      toast.success(isActive ? t("Category activated") : t("Category deactivated"));
     } catch (err) { toast.error(errorMessage(err)); }
   };
 
@@ -103,24 +128,27 @@ export default function AdminCategoriesPage() {
             <Card key={category.id} className="h-full">
               <CardContent className="flex h-full min-h-[13rem] flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="rounded-lg bg-primary/10 p-2.5 text-primary"><CategoryIcon name={category.icon} className="h-5 w-5" /></div>
-                    <div><p className="font-semibold">{t(category.name)}</p><p className="text-xs text-muted-foreground">/{category.slug}</p></div>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="shrink-0 rounded-lg bg-primary/10 p-2.5 text-primary"><CategoryIcon name={category.icon} className="h-5 w-5" /></div>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold leading-snug" title={t(category.name)}>{t(category.name)}</p>
+                      <p className="truncate text-xs leading-tight text-muted-foreground">/{category.slug}</p>
+                    </div>
                   </div>
                   <Badge variant={category.isActive ? 'success' : 'secondary'}>{category.isActive ? t("Active") : t("Inactive")}</Badge>
                 </div>
                 <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{t(category.description || 'No description')}</p>
                 {category.subcategories?.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
+                  <div className="my-3 flex flex-wrap items-center gap-1.5">
                     {category.subcategories.map((child) => (
-                      <button key={child.id} onClick={() => openEdit(child)} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs hover:bg-accent">
-                        <ChevronRight className="h-3 w-3" /> {t(child.name)}
+                      <button key={child.id} onClick={() => openEdit(child)} className="flex items-center gap-1 rounded bg-muted px-2 pt-1.5 pb-1 text-xs hover:bg-accent">
+                        <ChevronRight size={12} /> <span className='font-semibold'>{t(child.name)}</span>
                       </button>
                     ))}
                   </div>
                 )}
                 <div className="mt-auto flex items-center justify-between border-t pt-3">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground"><Switch checked={category.isActive} onCheckedChange={() => onToggle(category)} aria-label={t("Toggle active")} />{t("Active")}</div>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground"><Switch checked={category.isActive} onCheckedChange={(checked) => onToggle(category, checked)} aria-label={t("Toggle active")} />{t("Active")}</div>
                   <div className="flex gap-1">
                     <Button variant="ghost" size="icon" onClick={() => openEdit(category)} aria-label={t("Edit category")}><Pencil className="h-4 w-4" /></Button>
                     <AlertDialog>
@@ -139,12 +167,33 @@ export default function AdminCategoriesPage() {
       ) : <EmptyState icon={Tags} title={t("No categories yet")} description={t("Create categories to organise reports.")} action={<Button onClick={openCreate}>{t("New category")}</Button>} />}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent
+          onPointerDownOutside={(event) => {
+            event.preventDefault();
+            shakeForm();
+          }}
+          onInteractOutside={(event) => event.preventDefault()}
+        >
           <DialogHeader><DialogTitle>{editing ? t("Edit category") : t("Create category")}</DialogTitle><DialogDescription>{t("Categories help citizens find the right place for their report.")}</DialogDescription></DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className={cn('space-y-4', shaking && 'animate-shake')}
+              onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget) setShaking(false);
+              }}
+            >
               <FormInput control={form.control} name="name" label={t("Name")} placeholder={t("e.g. Road & Transport")} required />
-              <FormInput control={form.control} name="slug" label={t("Slug")} placeholder={t("road-transport (auto-generated if blank)")} />
+              <FormInput
+                control={form.control}
+                name="slug"
+                label={t("Slug")}
+                placeholder={t("road-transport (auto-generated if blank)")}
+                onChange={(event) => {
+                  setSlugEdited(true);
+                  setSlugValue('slug', event.target.value, { shouldValidate: true, shouldDirty: true });
+                }}
+              />
               <FormTextarea control={form.control} name="description" label={t("Description")} placeholder={t("What belongs in this category?")} rows={3} />
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormSelect

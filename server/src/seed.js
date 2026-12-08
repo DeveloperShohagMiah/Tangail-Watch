@@ -1,13 +1,9 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
-import bcrypt from 'bcryptjs';
 import { connectDB, disconnectDB } from './config/db.js';
-import { config } from './config/env.js';
-import User from './models/User.js';
 import Category from './models/Category.js';
-import Report from './models/Report.js';
-import Notification from './models/Notification.js';
 
+/** Real reference taxonomy for Tangail Watch. No users or reports are created. */
 const categoryData = [
   { name: 'Road & Transport', slug: 'road-transport', icon: 'route', description: 'Roads, traffic, bridges and public transport.' },
   { name: 'Drainage & Water', slug: 'drainage-water', icon: 'droplets', description: 'Drainage, flooding, water supply and waterlogging.' },
@@ -17,6 +13,18 @@ const categoryData = [
   { name: 'Public Property', slug: 'public-property', icon: 'landmark', description: 'Damage to or misuse of public property.' },
   { name: 'Suspected Violations', slug: 'suspected-violations', icon: 'eye', description: 'Unverified allegations that require careful, private review.' },
   { name: 'Sanitation', slug: 'sanitation', icon: 'trash', description: 'Waste collection, cleanliness and sanitation facilities.' },
+  { name: 'Electricity & Power', slug: 'electricity-power', icon: 'zap', description: 'Load shedding, faulty wiring, poles and power supply issues.' },
+  { name: 'Health & Hygiene', slug: 'health-hygiene', icon: 'heart-pulse', description: 'Public health risks, clinics, pharmacies and hygiene concerns.' },
+  { name: 'Education Facilities', slug: 'education', icon: 'graduation-cap', description: 'Schools, colleges and educational infrastructure.' },
+  { name: 'Markets & Consumer', slug: 'markets-consumer', icon: 'store', description: 'Markets, pricing, weights and consumer safety.' },
+  { name: 'Water Bodies & Rivers', slug: 'water-bodies', icon: 'waves', description: 'Rivers, ponds, erosion and encroachment of water bodies.' },
+  { name: 'Animals & Strays', slug: 'animals', icon: 'paw-print', description: 'Stray animals and animal-related public nuisances.' },
+  { name: 'Noise & Air Pollution', slug: 'noise-air', icon: 'wind', description: 'Excessive noise, smoke, dust and air pollution.' },
+  { name: 'Parks & Public Spaces', slug: 'parks-recreation', icon: 'trees', description: 'Parks, playgrounds and encroachment of public spaces.' },
+  { name: 'Cemeteries & Religious Sites', slug: 'cemeteries-religious', icon: 'church', description: 'Graveyards, mosques, temples and religious facilities.' },
+  { name: 'Accessibility', slug: 'accessibility', icon: 'accessibility', description: 'Missing ramps, blocked paths and disabled access.' },
+  { name: 'Weather & Disaster', slug: 'weather-disaster', icon: 'cloud-rain', description: 'Storm damage, flooding, embankments and disaster risks.' },
+  { name: 'Telecom & Internet', slug: 'telecom', icon: 'wifi', description: 'Telecom cables, towers and internet outages.' },
   { name: 'Other', slug: 'other', icon: 'circle-help', description: 'Community issues that do not fit another category.' },
 ];
 
@@ -33,180 +41,110 @@ const subcategoryData = {
     { name: 'Waste collection', slug: 'waste-collection', icon: 'trash' },
     { name: 'Public toilets', slug: 'public-toilets', icon: 'trash' },
   ],
+  'electricity-power': [
+    { name: 'Load shedding', slug: 'load-shedding', icon: 'zap' },
+    { name: 'Faulty wiring/poles', slug: 'faulty-wiring', icon: 'zap' },
+    { name: 'Streetlights out', slug: 'streetlights-out', icon: 'lightbulb' },
+  ],
+  'health-hygiene': [
+    { name: 'Mosquito breeding', slug: 'mosquito-breeding', icon: 'bug' },
+    { name: 'Clinic services', slug: 'clinic-services', icon: 'cross' },
+  ],
+  education: [
+    { name: 'School infrastructure', slug: 'school-infrastructure', icon: 'graduation-cap' },
+    { name: 'Teacher absence', slug: 'teacher-absence', icon: 'graduation-cap' },
+  ],
+  'markets-consumer': [
+    { name: 'Overcharging', slug: 'overcharging', icon: 'receipt' },
+    { name: 'Food safety', slug: 'food-safety', icon: 'utensils' },
+    { name: 'Weight fraud', slug: 'weight-fraud', icon: 'receipt' },
+  ],
+  'water-bodies': [
+    { name: 'Riverbank erosion', slug: 'riverbank-erosion', icon: 'waves' },
+    { name: 'Pond encroachment', slug: 'pond-encroachment', icon: 'waves' },
+  ],
+  animals: [
+    { name: 'Stray animals', slug: 'stray-animals', icon: 'paw-print' },
+    { name: 'Cattle on roads', slug: 'cattle-on-roads', icon: 'paw-print' },
+  ],
+  'noise-air': [
+    { name: 'Loudspeakers', slug: 'loudspeakers', icon: 'volume-2' },
+    { name: 'Brick kiln smoke', slug: 'brick-kiln-smoke', icon: 'factory' },
+    { name: 'Dust & smoke', slug: 'dust-smoke', icon: 'wind' },
+  ],
+  'parks-recreation': [
+    { name: 'Playgrounds', slug: 'playgrounds', icon: 'trees' },
+    { name: 'Land encroachment', slug: 'land-encroachment', icon: 'trees' },
+  ],
+  'cemeteries-religious': [
+    { name: 'Graveyard maintenance', slug: 'graveyard-maintenance', icon: 'church' },
+    { name: 'Religious facility issues', slug: 'religious-facility-issues', icon: 'church' },
+  ],
+  accessibility: [
+    { name: 'Missing ramps', slug: 'missing-ramps', icon: 'accessibility' },
+    { name: 'Blocked pathways', slug: 'blocked-pathways', icon: 'accessibility' },
+  ],
+  'weather-disaster': [
+    { name: 'Embankment breach', slug: 'embankment-breach', icon: 'waves' },
+    { name: 'Storm damage', slug: 'storm-damage', icon: 'cloud-lightning' },
+  ],
+  telecom: [
+    { name: 'Damaged cables', slug: 'damaged-cables', icon: 'wifi' },
+    { name: 'Network outage', slug: 'network-outage', icon: 'wifi' },
+  ],
 };
 
-const sampleReports = [
-  {
-    title: '[SAMPLE] Large pothole near the central bus stand',
-    description:
-      'This is a fictional sample report used to demonstrate Tangail Watch. It does not describe a real incident. A deep pothole makes the road difficult to cross during rain and may be hazardous for riders.',
-    categorySlug: 'road-transport',
-    subcategorySlug: 'potholes',
-    upazila: 'Tangail Sadar',
-    unionOrWard: 'Ward 4',
-    locality: 'Near Central Bus Stand',
-    coordinates: [89.9135, 24.2541],
-    status: 'in_progress',
-    priority: 'high',
-  },
-  {
-    title: '[SAMPLE] Blocked drainage channel after heavy rain',
-    description:
-      'This is a fictional sample report used to demonstrate Tangail Watch. Imaginary blocked drainage causes water to collect on a residential street after rainfall.',
-    categorySlug: 'drainage-water',
-    subcategorySlug: 'blocked-drains',
-    upazila: 'Tangail Sadar',
-    unionOrWard: 'Ward 7',
-    locality: 'College Road area',
-    coordinates: [89.9212, 24.2598],
-    status: 'verified',
-    priority: 'medium',
-  },
-  {
-    title: '[SAMPLE] Street lights not working on a public footpath',
-    description:
-      'This is a fictional sample report used to demonstrate Tangail Watch. Several street lights are depicted as non-functional, reducing visibility for pedestrians at night.',
-    categorySlug: 'public-infrastructure',
-    upazila: 'Tangail Sadar',
-    unionOrWard: 'Ward 2',
-    locality: 'Station Road',
-    coordinates: [89.9068, 24.2447],
-    status: 'resolved',
-    priority: 'medium',
-  },
-  {
-    title: '[SAMPLE] Waste collection point needs cleaning',
-    description:
-      'This is a fictional sample report used to demonstrate Tangail Watch. A sample waste collection point is shown as overflowing to illustrate the sanitation category.',
-    categorySlug: 'sanitation',
-    subcategorySlug: 'waste-collection',
-    upazila: 'Tangail Sadar',
-    unionOrWard: 'Ward 9',
-    locality: 'Market area',
-    coordinates: [89.9187, 24.2493],
-    status: 'forwarded',
-    priority: 'low',
-  },
-];
+/**
+ * Idempotently upsert the real reference categories and subcategories.
+ * Existing records are updated; no data is deleted and no demo content is created.
+ */
+export async function seedReferenceData() {
+  let categoryCount = 0;
+  let subcategoryCount = 0;
 
-/** Seed categories, demo users and clearly-labelled sample reports. */
-export async function seedDatabase({ reset = true } = {}) {
-  if (reset) {
-    await Promise.all([
-      User.deleteMany({}),
-      Category.deleteMany({}),
-      Report.deleteMany({}),
-      Notification.deleteMany({}),
-    ]);
+  const parents = new Map();
+  for (const [index, category] of categoryData.entries()) {
+    const doc = await Category.findOneAndUpdate(
+      { slug: category.slug },
+      {
+        $set: {
+          ...category,
+          parentCategory: null,
+          isActive: true,
+          sortOrder: index,
+        },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+    parents.set(category.slug, doc._id);
+    categoryCount += 1;
   }
 
-  const adminEmail = (config.admin.email || 'admin@tangailwatch.local').toLowerCase();
-  const adminPassword = config.admin.password || (config.isProduction ? null : 'Admin@12345');
-  if (!adminPassword) throw new Error('ADMIN_PASSWORD must be set when seeding in production.');
-  if (!config.admin.email && !config.isProduction) {
-    console.warn('[seed] ADMIN_EMAIL/ADMIN_PASSWORD not set — using local development credentials only.');
-  }
-
-  const adminHash = await bcrypt.hash(adminPassword, 12);
-  const citizenHash = await bcrypt.hash('Citizen@12345', 12);
-
-  const admin = await User.findOneAndUpdate(
-    { email: adminEmail },
-    {
-      $set: {
-        name: 'Tangail Watch Admin',
-        password: adminHash,
-        role: 'admin',
-        isVerified: true,
-        isSuspended: false,
-      },
-    },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
-  );
-
-  const demoCitizen = await User.findOneAndUpdate(
-    { email: 'citizen@tangailwatch.local' },
-    {
-      $set: {
-        name: 'Demo Citizen',
-        password: citizenHash,
-        role: 'citizen',
-        locality: 'Tangail Sadar',
-        upazila: 'Tangail Sadar',
-        isVerified: true,
-      },
-    },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
-  );
-
-  const categoryDocs = await Category.insertMany(
-    categoryData.map((category, index) => ({ ...category, isActive: true, sortOrder: index })),
-  );
-  const bySlug = Object.fromEntries(categoryDocs.map((category) => [category.slug, category]));
-
-  const subDocs = [];
   for (const [parentSlug, children] of Object.entries(subcategoryData)) {
     for (const child of children) {
-      subDocs.push({ ...child, parentCategory: bySlug[parentSlug]._id, isActive: true });
+      await Category.findOneAndUpdate(
+        { slug: child.slug },
+        {
+          $set: {
+            ...child,
+            parentCategory: parents.get(parentSlug),
+            isActive: true,
+          },
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true },
+      );
+      subcategoryCount += 1;
     }
   }
-  await Category.insertMany(subDocs);
-  const allCategories = await Category.find({}).lean();
-  const subBySlug = Object.fromEntries(allCategories.map((category) => [category.slug, category]));
 
-  let reportCount = 0;
-  for (const sample of sampleReports) {
-    const report = new Report({
-      title: sample.title,
-      description: sample.description,
-      category: bySlug[sample.categorySlug]._id,
-      subcategory: sample.subcategorySlug ? subBySlug[sample.subcategorySlug]._id : null,
-      district: 'Tangail',
-      upazila: sample.upazila,
-      unionOrWard: sample.unionOrWard,
-      locality: sample.locality,
-      location: { type: 'Point', coordinates: sample.coordinates },
-      dateObserved: new Date(),
-      priority: sample.priority,
-      status: sample.status,
-      isApproved: true,
-      approvedBy: admin._id,
-      approvedAt: new Date(),
-      visibility: 'public',
-      isSample: true,
-      verification: {
-        isVerified: ['verified', 'forwarded', 'in_progress', 'resolved'].includes(sample.status),
-        verifiedBy: admin._id,
-        verifiedAt: new Date(),
-        note: 'Sample data for demonstration only.',
-      },
-      resolution:
-        sample.status === 'resolved'
-          ? { note: 'Sample resolution note — fictional demonstration data.', resolvedBy: admin._id, resolvedAt: new Date() }
-          : { note: '', resolvedBy: null, resolvedAt: null },
-      submittedBy: demoCitizen._id,
-    });
-    report.statusHistory.push({
-      from: 'submitted',
-      to: sample.status,
-      changedBy: admin._id,
-      message: 'Sample data — approved for demonstration purposes. Not a real incident.',
-      changedAt: new Date(),
-    });
-    await report.save();
-    reportCount += 1;
-  }
-
-  console.info(`[seed] ${categoryDocs.length} categories, ${subDocs.length} subcategories, ${reportCount} clearly-labelled sample reports.`);
-  console.info('[seed] Sample reports are fictional and labelled [SAMPLE].');
-  return { admin, demoCitizen, reportCount };
+  console.info(`[seed] ${categoryCount} categories and ${subcategoryCount} subcategories are up to date.`);
+  return { categoryCount, subcategoryCount };
 }
 
 async function main() {
   await connectDB();
   try {
-    await seedDatabase();
-    console.info(`[seed] Ready. Admin login: ${config.admin.email || 'admin@tangailwatch.local'}`);
+    await seedReferenceData();
   } finally {
     await disconnectDB();
   }

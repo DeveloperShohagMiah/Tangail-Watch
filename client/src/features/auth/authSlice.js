@@ -4,6 +4,7 @@ const initialState = {
   user: null,
   isAuthenticated: false,
   authChecked: false,
+  isLoggingOut: false,
 };
 
 const authSlice = createSlice({
@@ -14,6 +15,10 @@ const authSlice = createSlice({
       state.user = action.payload;
       state.isAuthenticated = Boolean(action.payload);
       state.authChecked = true;
+      state.isLoggingOut = false;
+    },
+    logoutStarted(state) {
+      state.isLoggingOut = true;
     },
     clearUser(state) {
       state.user = null;
@@ -26,9 +31,10 @@ const authSlice = createSlice({
   },
 });
 
-export const { setUser, clearUser, setAuthChecked } = authSlice.actions;
+export const { setUser, logoutStarted, clearUser, setAuthChecked } = authSlice.actions;
 export const selectCurrentUser = (state) => state.auth.user;
 export const selectIsAuthenticated = (state) => state.auth.isAuthenticated;
 export const selectAuthChecked = (state) => state.auth.authChecked;
 export const selectIsAdmin = (state) => ['admin', 'moderator'].includes(state.auth.user?.role);
+export const selectIsLoggingOut = (state) => state.auth.isLoggingOut;
 export default authSlice.reducer;

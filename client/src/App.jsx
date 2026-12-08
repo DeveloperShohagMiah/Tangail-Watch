@@ -5,7 +5,7 @@ import AppRoutes from '@/routes/AppRoutes.jsx';
 import { useMeQuery } from '@/features/auth/authApi.js';
 import { selectIsAuthenticated } from '@/features/auth/authSlice.js';
 import { useRealtimeNotifications } from '@/hooks/useRealtimeNotifications.js';
-import { applyPreferences, loadPreferences } from '@/pages/dashboard/SettingsPage.jsx';
+import { applyPreferences, loadPreferences } from '@/lib/preferences.js';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
 export default function App() {

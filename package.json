@@ -13,6 +13,7 @@
     "dev:client": "npm run dev -w client",
     "build": "npm run build -w client",
     "seed": "npm run seed -w server",
+    "create:admin": "npm run create:admin -w server",
     "lint": "npm run lint -w client",
     "start": "npm run start -w server"
   },
@@ -24,7 +25,6 @@
     "node": ">=18"
   },
   "allowScripts": {
-    "esbuild@0.25.12": true,
-    "mongodb-memory-server@10.4.3": true
+    "esbuild@0.25.12": true
   }
 }

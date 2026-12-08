@@ -15,6 +15,10 @@ import {
   updateUserRole,
   updateUserStatus,
   listAdminNotifications,
+  markAdminNotificationRead,
+  markAdminNotificationUnread,
+  markAllAdminNotificationsRead,
+  deleteAdminNotification,
 } from '../controllers/adminController.js';
 import {
   listCategories,
@@ -55,6 +59,10 @@ router.patch('/categories/:id', validate(categorySchema.partial()), updateCatego
 router.delete('/categories/:id', deleteCategory);
 
 router.get('/notifications', listAdminNotifications);
+router.patch('/notifications/read-all', markAllAdminNotificationsRead);
+router.patch('/notifications/:id/read', markAdminNotificationRead);
+router.patch('/notifications/:id/unread', markAdminNotificationUnread);
+router.delete('/notifications/:id', deleteAdminNotification);
 
 // User management is restricted to full admins.
 router.use('/users', authorize('admin'));

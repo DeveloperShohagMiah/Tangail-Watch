@@ -70,7 +70,6 @@ export function ReportCard({ report, to = (id) => `/reports/${id}`, compact = fa
             <CategoryIcon name={report.category?.icon} className="mr-1 h-3 w-3" />
             {t(report.category?.name || 'Category')}
           </Badge>
-          {report.isSample && <Badge className="border-0 bg-amber-100 text-amber-900">{t("Sample")}</Badge>}
         </div>
         {photoCount > 1 && (
           <span className="absolute bottom-4 right-4 inline-flex items-center gap-1 rounded-full border border-white/20 bg-deep/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">

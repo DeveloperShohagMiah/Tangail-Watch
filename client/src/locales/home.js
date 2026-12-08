@@ -11,7 +11,7 @@ export const home = {
   'Resolved issues': 'সমাধানকৃত সমস্যা',
   'In progress': 'কাজ চলমান',
   'Active categories': 'সক্রিয় ক্যাটাগরি',
-  'Figures come from reports approved by moderators. Sample data is clearly labelled and not real incidents.': 'সংখ্যাগুলো মডারেটর অনুমোদিত রিপোর্ট থেকে নেওয়া। নমুনা তথ্য স্পষ্টভাবে চিহ্নিত এবং বাস্তব ঘটনা নয়।',
+  'Figures come from reports approved by moderators.': 'সংখ্যাগুলো মডারেটর অনুমোদিত রিপোর্ট থেকে নেওয়া।',
   'What you can report': 'আপনি কী জানাতে পারেন',
   'Explore report categories': 'রিপোর্ট ক্যাটাগরি দেখুন',
   'Choose the category that best fits your issue so the right people can find it.': 'আপনার সমস্যার সাথে সবচেয়ে মানানসই ক্যাটাগরি বেছে নিন যাতে সঠিক ব্যক্তি এটি খুঁজে পান।',

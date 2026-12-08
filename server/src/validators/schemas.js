@@ -14,6 +14,9 @@ const numberFromForm = z.preprocess((value) => {
   return Number.isFinite(parsed) ? parsed : NaN;
 }, z.number());
 
+// HTML form controls submit empty strings for untouched optional fields.
+const blankToUndefined = (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value);
+
 const passwordSchema = z
   .string()
   .min(8, 'Password must be at least 8 characters')
@@ -109,15 +112,20 @@ export const updateReportSchema = reportBaseSchema.partial().omit({ draft: true 
 
 export const categorySchema = z.object({
   name: z.string().trim().min(2).max(100),
-  slug: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens')
-    .optional(),
+  // A blank slug means "generate one from the name" (create) or "keep the
+  // existing slug" (update).
+  slug: z.preprocess(
+    blankToUndefined,
+    z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^[\p{L}\p{M}\p{N}]+(?:-[\p{L}\p{M}\p{N}]+)*$/u, 'Use lowercase letters, numbers and hyphens')
+      .optional(),
+  ),
   description: z.string().trim().max(500).optional().default(''),
   icon: z.enum(CATEGORY_ICONS).optional().default('circle-help'),
-  parentCategory: objectId.optional().nullable(),
+  parentCategory: z.preprocess(blankToUndefined, objectId.optional().nullable()),
   isActive: boolFromForm.optional().default(true),
   sortOrder: numberFromForm.optional().default(0),
 });

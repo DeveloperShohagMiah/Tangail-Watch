@@ -43,7 +43,6 @@ export const forms = {
   'Tangail Watch is not an emergency service and has no affiliation with any government authority. For emergencies, contact emergency services directly.': 'টাঙ্গাইল ওয়াচ কোনো জরুরি পরিষেবা নয় এবং কোনো সরকারি কর্তৃপক্ষের সাথে সংযুক্ত নয়। জরুরি পরিস্থিতিতে সরাসরি জরুরি পরিষেবার সাথে যোগাযোগ করুন।',
   'Moderated': 'মডারেটেড',
   'Privacy aware': 'গোপনীয়তা-সচেতন',
-  'No fake statistics': 'কোনো ভুয়া পরিসংখ্যান নেই',
   'Read our community guidelines before submitting': 'জমা দেওয়ার আগে আমাদের কমিউনিটি নির্দেশিকা পড়ুন',
   'A saved draft was restored': 'একটি সংরক্ষিত খসড়া পুনরুদ্ধার করা হয়েছে',
   'We restored your unsaved changes from this device.': 'এই ডিভাইস থেকে আপনার অসংরক্ষিত পরিবর্তন পুনরুদ্ধার করা হয়েছে।',

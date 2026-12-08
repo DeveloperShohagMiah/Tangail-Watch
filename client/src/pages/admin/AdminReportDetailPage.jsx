@@ -114,7 +114,6 @@ export default function AdminReportDetailPage() {
           <Badge variant={report.isApproved ? 'success' : 'warning'}>{report.isApproved ? 'Public' : t("Not public")}</Badge>
           {report.isSensitive && <Badge variant="destructive"><Lock className="mr-1 h-3 w-3" />{t("Sensitive")}</Badge>}
           {report.isDraft && <Badge variant="outline">{t("Draft")}</Badge>}
-          {report.isSample && <Badge className="bg-amber-100 text-amber-900">{t("Sample data")}</Badge>}
         </div>
         <h2 className="text-2xl font-bold tracking-tight">{report.title}</h2>
         <p className="mt-2 text-sm text-muted-foreground">By {report.submittedBy?.name || t("Unknown")} ({report.submittedBy?.email || '—'}) · {formatDateTime(report.createdAt)}</p>

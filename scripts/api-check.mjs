@@ -1,4 +1,14 @@
 const API = 'http://localhost:5000/api';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const CITIZEN_EMAIL = process.env.CITIZEN_EMAIL;
+const CITIZEN_PASSWORD = process.env.CITIZEN_PASSWORD;
+
+if (!ADMIN_EMAIL || !ADMIN_PASSWORD || !CITIZEN_EMAIL || !CITIZEN_PASSWORD) {
+  console.error('Set ADMIN_EMAIL, ADMIN_PASSWORD, CITIZEN_EMAIL and CITIZEN_PASSWORD to real accounts before running api-check.');
+  process.exit(1);
+}
+
 let results = [];
 
 function check(name, condition, detail = '') {
@@ -26,15 +36,15 @@ async function login(email, password) {
 
 try {
   // Authentication
-  const badLogin = await request('/auth/login', { method: 'POST', body: { email: 'admin@tangailwatch.local', password: 'wrong-password' } });
+  const badLogin = await request('/auth/login', { method: 'POST', body: { email: ADMIN_EMAIL, password: 'wrong-password' } });
   check('invalid login rejected', badLogin.status === 401, `status ${badLogin.status}`);
 
-  const citizen = await login('citizen@tangailwatch.local', 'Citizen@12345');
-  const admin = await login('admin@tangailwatch.local', 'Admin@12345');
+  const citizen = await login(CITIZEN_EMAIL, CITIZEN_PASSWORD);
+  const admin = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
   check('citizen login', Boolean(citizen));
   check('admin login', Boolean(admin));
 
-  const duplicate = await request('/auth/register', { method: 'POST', body: { name: 'Dup', email: 'citizen@tangailwatch.local', password: 'Test@12345', confirmPassword: 'Test@12345' } });
+  const duplicate = await request('/auth/register', { method: 'POST', body: { name: 'Dup', email: CITIZEN_EMAIL, password: 'Test@12345', confirmPassword: 'Test@12345' } });
   check('duplicate email rejected', duplicate.status === 409, `status ${duplicate.status}`);
 
   const forbidden = await request('/admin/users', { cookie: citizen });
@@ -43,7 +53,7 @@ try {
   // Submission validation: sensitive + public visibility
   const sensitiveInvalid = await request('/reports', {
     method: 'POST', cookie: citizen,
-    body: { title: 'Sensitive allegation sample text', description: 'This is an unverified allegation used to check sensitive report validation rules.', category: (await request('/categories')).data.data.find((c) => c.slug === 'suspected-violations').id, upazila: 'Tangail Sadar', dateObserved: new Date().toISOString(), priority: 'medium', visibility: 'public', isSensitive: true },
+    body: { title: 'Sensitive allegation validation check', description: 'This is an unverified allegation used to check sensitive report validation rules.', category: (await request('/categories')).data.data.find((c) => c.slug === 'suspected-violations').id, upazila: 'Tangail Sadar', dateObserved: new Date().toISOString(), priority: 'medium', visibility: 'public', isSensitive: true },
   });
   check('sensitive report cannot be public', sensitiveInvalid.status === 400, `status ${sensitiveInvalid.status}`);
 

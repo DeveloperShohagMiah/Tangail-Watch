@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard card — design fix</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-900: #0d3b2a;
+      --green-700: #0a6b48;
+      --green-600: #087a52;
+      --green-100: #eaf7f0;
+      --green-050: #f4fbf7;
+      --line: #dfebe4;
+      --ink: #1d2b25;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      gap: 34px;
+      padding: 40px 20px;
+      background: #f6f9f7;
+      color: var(--ink);
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+    }
+    .wrap { width: min(760px, 100%); }
+    .head { margin-bottom: 22px; }
+    .head h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+    .head p { margin: 0; font-size: 13px; color: #64756d; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 10px 34px -24px rgba(16, 65, 48, .35);
+    }
+    .panel > .label {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 18px; font-size: 11px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase; color: #7a8b83;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .dot.bad { background: #ef6a63; }
+    .dot.good { background: #17a673; }
+
+    /* ---------- BEFORE: the reported problems, reproduced ---------- */
+    .before { width: 100%; max-width: 232px; background: #fff; padding: 10px; }
+    .before-row { display: flex; align-items: flex-start; gap: 9px; }
+    .before-icon {
+      flex: 0 0 auto; width: 40px; height: 40px; border-radius: 11px;
+      display: grid; place-items: center; background: #13a473; color: #fff;
+    }
+    .before-text { min-width: 0; overflow: hidden; padding-top: 2px; }
+    .before-title {
+      margin: 0; white-space: nowrap; overflow: hidden;
+      font: 700 15px/1.2 'Noto Serif Devanagari', serif; color: #0f7d57;
+      /* clipped because the container is too narrow */
+      max-width: 104px;
+    }
+    .before-badge {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 7px;
+      padding: 3px 7px; border-radius: 999px; background: #eef9f3;
+      font-size: 9px; font-weight: 500; color: #5aa486;
+    }
+
+    /* ---------- AFTER: the fix ---------- */
+    .card {
+      display: flex; align-items: center; gap: 14px; width: 100%;
+      padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px;
+      background: linear-gradient(180deg, #fff, var(--green-050));
+      box-shadow: 0 1px 2px rgba(16,65,48,.04), 0 12px 26px -22px rgba(16,65,48,.4);
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #a9dcc4; box-shadow: 0 16px 30px -22px rgba(16,65,48,.5); }
+    .icon {
+      flex: 0 0 auto; width: 46px; height: 46px; border-radius: 13px;
+      display: grid; place-items: center; color: #fff;
+      background: linear-gradient(145deg, #12a575, var(--green-600));
+      box-shadow: 0 8px 18px -10px rgba(5,110,75,.75);
+    }
+    .content { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .title {
+      margin: 0; font: 700 17px/1.35 'Noto Sans Devanagari', 'Inter', sans-serif;
+      letter-spacing: -.01em; color: var(--green-900);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--green-100); border: 1px solid #cde8d9;
+      color: var(--green-700);
+      font: 600 11.5px/1.2 'Noto Sans Devanagari', 'Inter', sans-serif;
+      white-space: nowrap;
+    }
+    .badge svg { flex: 0 0 auto; }
+    .notes { margin-top: 20px; font-size: 12.5px; line-height: 1.75; color: #5d6f66; }
+    .notes b { color: #264b3b; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <h1>Dashboard card — design fix</h1>
+      <p>Same content, corrected typography, spacing, contrast and overflow behaviour.</p>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="label"><span class="dot bad"></span> Before — reported</div>
+        <div class="before">
+          <div class="before-row">
+            <span class="before-icon">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+            <div class="before-text">
+              <p class="before-title" title="ट्रान्सलेट">ट्रान्सलेट</p>
+              <span class="before-badge">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+                एडमिन कन्ट्रोल
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="notes">
+          <b>Issues:</b> title clipped · serif Devanagari at 15px · weak badge contrast · cramped padding · eye icon misreads as “Translate”.
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="label"><span class="dot good"></span> After — fixed</div>
+        <div class="card" role="button" tabindex="0" aria-label="ट्रान्सलेट — एडमिन कन्ट्रोल">
+          <span class="icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+          </span>
+          <div class="content">
+            <p class="title" title="ट्रान्सलेट">ट्रान्सलेट</p>
+            <span class="badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+              एडमिन कन्ट्रोल
+            </span>
+          </div>
+        </div>
+        <div class="notes">
+          <b>Fixes:</b> no clipping (min-width:0 + truncate) · Noto Sans Devanagari 17px/1.35 · AA-contrast badge · 16/18px padding · language icon · hover/focus states.
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

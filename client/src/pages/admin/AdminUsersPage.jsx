@@ -183,7 +183,7 @@ export default function AdminUsersPage() {
           </DialogHeader>
           <Form {...createForm}>
             <form onSubmit={createForm.handleSubmit(onCreate)} className="space-y-4">
-              <FormInput control={createForm.control} name="name" label={t('Full name')} placeholder={t('e.g. Demo Citizen')} required />
+              <FormInput control={createForm.control} name="name" label={t('Full name')} placeholder={t('e.g. Full name')} required />
               <FormInput control={createForm.control} name="email" label={t('Email address')} type="email" placeholder="name@example.com" required />
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormInput control={createForm.control} name="password" label={t('Password')} type="password" required autoComplete="new-password" />

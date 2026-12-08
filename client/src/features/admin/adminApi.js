@@ -1,4 +1,5 @@
 import { api } from '@/app/api.js';
+import { syncCountsOnSettled } from '@/features/notifications/notificationCache.js';
 
 const toQueryString = (params = {}) => {
   const search = new URLSearchParams();
@@ -84,8 +85,28 @@ export const adminApi = api.injectEndpoints({
       invalidatesTags: ['Category'],
     }),
     getAdminNotifications: builder.query({
-      query: () => '/admin/notifications',
+      query: (params) => `/admin/notifications${toQueryString(params)}`,
       providesTags: ['Notification'],
+    }),
+    markAdminNotificationRead: builder.mutation({
+      query: (id) => ({ url: `/admin/notifications/${id}/read`, method: 'PATCH' }),
+      invalidatesTags: ['Notification'],
+      onQueryStarted: syncCountsOnSettled(true),
+    }),
+    markAdminNotificationUnread: builder.mutation({
+      query: (id) => ({ url: `/admin/notifications/${id}/unread`, method: 'PATCH' }),
+      invalidatesTags: ['Notification'],
+      onQueryStarted: syncCountsOnSettled(true),
+    }),
+    markAllAdminNotificationsRead: builder.mutation({
+      query: () => ({ url: '/admin/notifications/read-all', method: 'PATCH' }),
+      invalidatesTags: ['Notification'],
+      onQueryStarted: syncCountsOnSettled(true),
+    }),
+    deleteAdminNotification: builder.mutation({
+      query: (id) => ({ url: `/admin/notifications/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['Notification'],
+      onQueryStarted: syncCountsOnSettled(true),
     }),
   }),
 });
@@ -110,4 +131,8 @@ export const {
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
   useGetAdminNotificationsQuery,
+  useMarkAdminNotificationReadMutation,
+  useMarkAdminNotificationUnreadMutation,
+  useMarkAllAdminNotificationsReadMutation,
+  useDeleteAdminNotificationMutation,
 } = adminApi;

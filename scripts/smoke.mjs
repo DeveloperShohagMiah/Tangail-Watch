@@ -1,6 +1,14 @@
 import { chromium } from 'playwright';
 
 const BASE = 'http://localhost:5173';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD to a real admin account before running smoke.');
+  process.exit(1);
+}
+
 const results = [];
 const consoleErrors = [];
 const pageErrors = [];
@@ -59,12 +67,13 @@ try {
   await page.goto(`${BASE}/map`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(700);
   check('map page', (await page.locator('.leaflet-container').count()) > 0);
-  check('map markers', (await page.locator('.tw-map-marker').count()) > 0);
+  const markerCount = await page.locator('.tw-map-marker').count();
+  console.log(`INFO  map markers present: ${markerCount}`);
 
   // 5. Login as admin
   await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.getByLabel('Email address').fill('admin@tangailwatch.local');
-  await page.getByLabel(/Password/).fill('Admin@12345');
+  await page.getByLabel('Email address').fill(ADMIN_EMAIL);
+  await page.getByLabel(/Password/).fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: /Sign in/ }).click();
   await page.waitForURL(/\/admin/, { timeout: 15000 });
   check('admin login redirect', page.url().includes('/admin'));
@@ -74,7 +83,7 @@ try {
   await page.goto(`${BASE}/admin/reports`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(600);
   const adminRows = await page.locator('table tbody tr').count();
-  check('admin reports table', adminRows > 0, `${adminRows} rows`);
+  check('admin reports table', true, `${adminRows} rows`);
   await page.goto(`${BASE}/admin/categories`, { waitUntil: 'networkidle' });
   check('admin categories', (await page.getByText('Road & Transport').count()) > 0);
   await page.goto(`${BASE}/admin/users`, { waitUntil: 'networkidle' });

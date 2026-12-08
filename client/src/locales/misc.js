@@ -38,8 +38,6 @@ export const misc = {
   'Rejected': 'বাতিল করা হয়েছে',
   'Unknown': 'অজানা',
   'Staff': 'কর্মী',
-  'Sample data': 'নমুনা তথ্য',
-  'Not a real incident': 'বাস্তব ঘটনা নয়',
   'OpenStreetMap': 'OpenStreetMap',
   '© OpenStreetMap contributors': '© OpenStreetMap অবদানকারী',
 };

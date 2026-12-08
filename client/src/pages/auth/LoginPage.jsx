@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion, useReducedMotion } from 'framer-motion';
 import { toast } from '@/lib/toast.jsx';
-import { ArrowRight, Loader2, ShieldCheck, UserRound, Info, Mail, Lock } from 'lucide-react';
+import { ArrowRight, Loader2, Info, Mail, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Form } from '@/components/ui/form.jsx';
 import { FormInput } from '@/components/forms/FormInput.jsx';
@@ -16,11 +16,6 @@ import { useZodResolver } from '@/hooks/useZodResolver.js';
 import { errorMessage } from '@/lib/utils.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { AuthStepper } from '@/components/auth/AuthStepper.jsx';
-
-const demoAccounts = [
-  { role: 'Citizen', email: 'citizen@tangailwatch.local', password: 'Citizen@12345', icon: UserRound },
-  { role: 'Admin', email: 'admin@tangailwatch.local', password: 'Admin@12345', icon: ShieldCheck },
-];
 
 export default function LoginPage() {
   const { t } = useLanguage();
@@ -41,12 +36,6 @@ export default function LoginPage() {
     } catch (error) {
       toast.error(errorMessage(error));
     }
-  };
-
-  const fillDemo = (account) => {
-    form.setValue('email', account.email, { shouldValidate: true });
-    form.setValue('password', account.password, { shouldValidate: true });
-    toast.success(`${t(account.role)} ${t('demo details filled')}`);
   };
 
   return (
@@ -101,27 +90,6 @@ export default function LoginPage() {
             </Button>
           </form>
         </Form>
-
-        {import.meta.env.DEV && (
-          <div className="mt-8 rounded-2xl border border-dashed border-border p-4">
-            <p className="text-sm font-semibold tracking-tight">{t('Quick demo access')}</p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {demoAccounts.map((account) => (
-                <button
-                  key={account.role}
-                  type="button"
-                  onClick={() => fillDemo(account)}
-                  className="group focus-ring inline-flex items-center gap-2.5 rounded-xl border border-border/70 px-3 py-2.5 text-left text-sm font-medium transition-colors hover:border-primary/40 hover:bg-primary/[0.04] motion-reduce:transition-none"
-                >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                    <account.icon className="h-3.5 w-3.5" aria-hidden />
-                  </span>
-                  {t(account.role)}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
 
         <p className="mt-8 border-t border-border/60 pt-6 text-center text-sm text-muted-foreground">
           {t('New to Tangail Watch?')}{' '}

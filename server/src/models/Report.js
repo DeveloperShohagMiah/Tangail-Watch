@@ -56,7 +56,6 @@ const reportSchema = new mongoose.Schema(
     isSensitive: { type: Boolean, default: false, index: true },
     isArchived: { type: Boolean, default: false, index: true },
     isDraft: { type: Boolean, default: false, index: true },
-    isSample: { type: Boolean, default: false, index: true },
     duplicateOf: { type: ObjectId, ref: 'Report', default: null },
     submittedBy: { type: ObjectId, ref: 'User', required: true, index: true },
     assignedTo: { type: ObjectId, ref: 'User', default: null },
@@ -100,7 +99,6 @@ reportSchema.methods.toPublicJSON = function toPublicJSON() {
     id: this._id.toString(),
     title: this.title,
     description: this.description,
-    isSample: Boolean(this.isSample),
     category:
       category && typeof category === 'object'
         ? { id: category._id.toString(), name: category.name, slug: category.slug, icon: category.icon }

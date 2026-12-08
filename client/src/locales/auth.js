@@ -9,7 +9,6 @@ export const auth = {
   'Signing in…': 'সাইন ইন হচ্ছে…',
   'New to Tangail Watch?': 'টাঙ্গাইল ওয়াচে নতুন?',
   'Create an account': 'অ্যাকাউন্ট তৈরি করুন',
-  'Development demo accounts:': 'ডেভেলপমেন্ট ডেমো অ্যাকাউন্ট:',
   'Create your account': 'আপনার অ্যাকাউন্ট তৈরি করুন',
   'Join your neighbours in making Tangail a better place.': 'টাঙ্গাইলকে আরও ভালো করতে আপনার প্রতিবেশীদের সাথে যোগ দিন।',
   'Full name': 'পুরো নাম',

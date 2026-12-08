@@ -7,6 +7,8 @@ import { sendSuccess } from '../utils/apiResponse.js';
 import { parsePagination, pushStatusHistory, STATUS_MESSAGES, escapeRegex } from '../services/reportService.js';
 import { notifyReportStatus } from '../services/notificationService.js';
 import { deleteImage } from '../config/cloudinary.js';
+import { publish } from '../services/notificationBus.js';
+import { STAFF_ROLES } from '../utils/roles.js';
 
 const getReportOrThrow = async (id) => {
   const report = await Report.findById(id)
@@ -264,7 +266,102 @@ export const updateUserStatus = asyncHandler(async (req, res) => {
   sendSuccess(res, { user: user.toPublicJSON() }, 'Account status updated');
 });
 
+const adminNotificationQuery = (req) => {
+  const filter = {};
+  if (req.query.isRead === 'true') filter.isStaffRead = true;
+  if (req.query.isRead === 'false') filter.isStaffRead = false;
+  if (req.query.search) {
+    const search = escapeRegex(String(req.query.search).trim());
+    filter.$or = [{ title: { $regex: search, $options: 'i' } }, { message: { $regex: search, $options: 'i' } }];
+  }
+  return filter;
+};
+
+/** Staff acknowledgement counts, always derived from the database after a mutation. */
+const staffCounts = async () => {
+  const [unreadCount, readCount] = await Promise.all([
+    Notification.countDocuments({ isStaffRead: false }),
+    Notification.countDocuments({ isStaffRead: true }),
+  ]);
+  return { unreadCount, readCount };
+};
+
+/** Broadcast fresh staff counts to every connected moderator/admin tab. */
+const publishStaffEvent = async (payload) => {
+  const counts = await staffCounts();
+  const staff = await User.find({ role: { $in: STAFF_ROLES } }, '_id').lean();
+  const event = { ...payload, staff: true, ...counts };
+  staff.forEach((user) => publish(user._id, event));
+  return counts;
+};
+
+const serializeNotification = (notification) => {
+  const plain = typeof notification.toObject === 'function' ? notification.toObject() : notification;
+  return { ...plain, id: String(plain._id) };
+};
+
 export const listAdminNotifications = asyncHandler(async (req, res) => {
-  const notifications = await Notification.find({}).sort('-createdAt').limit(100).lean();
-  sendSuccess(res, { notifications, unreadCount: await Notification.countDocuments({ isRead: false }) }, 'Notifications retrieved');
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
+  const filter = adminNotificationQuery(req);
+
+  const [notifications, total, unreadCount, readCount] = await Promise.all([
+    Notification.find(filter).sort('-createdAt').skip((page - 1) * limit).limit(limit).lean(),
+    Notification.countDocuments(filter),
+    Notification.countDocuments({ isStaffRead: false }),
+    Notification.countDocuments({ isStaffRead: true }),
+  ]);
+
+  sendSuccess(
+    res,
+    {
+      notifications: notifications.map(serializeNotification),
+      unreadCount,
+      readCount,
+    },
+    'Notifications retrieved',
+    200,
+    {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+      hasNext: page * limit < total,
+      hasPrev: page > 1,
+    },
+  );
+});
+
+const setStaffRead = async (req, res, isStaffRead) => {
+  const notification = await Notification.findById(req.params.id);
+  if (!notification) throw ApiError.notFound('Notification not found');
+  notification.isStaffRead = isStaffRead;
+  notification.staffReadAt = isStaffRead ? new Date() : null;
+  await notification.save();
+
+  const counts = await publishStaffEvent({
+    type: isStaffRead ? 'read' : 'unread',
+    id: String(notification._id),
+  });
+  sendSuccess(
+    res,
+    { notification: serializeNotification(notification), ...counts },
+    isStaffRead ? 'Notification marked as read' : 'Notification marked as unread',
+  );
+};
+
+export const markAdminNotificationRead = asyncHandler(async (req, res) => setStaffRead(req, res, true));
+export const markAdminNotificationUnread = asyncHandler(async (req, res) => setStaffRead(req, res, false));
+
+export const markAllAdminNotificationsRead = asyncHandler(async (req, res) => {
+  await Notification.updateMany({ isStaffRead: false }, { $set: { isStaffRead: true, staffReadAt: new Date() } });
+  const counts = await publishStaffEvent({ type: 'read_all' });
+  sendSuccess(res, counts, 'All notifications marked as read');
+});
+
+export const deleteAdminNotification = asyncHandler(async (req, res) => {
+  const notification = await Notification.findByIdAndDelete(req.params.id);
+  if (!notification) throw ApiError.notFound('Notification not found');
+  const counts = await publishStaffEvent({ type: 'deleted', id: String(notification._id) });
+  sendSuccess(res, counts, 'Notification removed');
 });

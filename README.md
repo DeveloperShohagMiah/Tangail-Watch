@@ -59,7 +59,7 @@ client/src/
 - `t("English source")` returns Bangla when active and the English source otherwise; missing keys fall back to the source string, so no raw key identifiers are shown.
 - Dates and numbers use `bn-BD` / `en-US` via `formatDate`, `formatDateTime` and `formatNumber`.
 - Zod schemas are factories (`createLoginSchema`, etc.) and `useZodResolver` rebuilds them on language change, so validation messages follow the active language without losing form values.
-- Reporter-submitted content, report IDs, emails and technical identifiers are intentionally **not** machine-translated. Database-backed category names known to the seed are translated; unknown names fall back to their stored value.
+- Reporter-submitted content, report IDs, emails and technical identifiers are intentionally **not** machine-translated. Database-backed category names present in the dictionary are translated; unknown names fall back to their stored value.
 - Bangla uses **Hind Siliguri** with slightly looser line height and safe wrapping; English uses **Inter**.
 
 Add a translation by adding `"Exact English text": "বাংলা অনুবাদ"` to the appropriate file in `client/src/locales/`.
@@ -82,11 +82,12 @@ Add a translation by adding `"Exact English text": "বাংলা অনুব
 .
 ├── package.json                 # npm workspace scripts
 ├── server/
-│   ├── index.js                 # bootstrap: DB connect, dev seed, listen
+│   ├── index.js                 # bootstrap: DB connect, listen
 │   ├── .env.example
 │   └── src/
 │       ├── app.js               # Express app, security middleware, routes
-│       ├── seed.js              # categories, demo users, labelled sample reports
+│       ├── seed.js              # idempotent real reference categories/subcategories
+│       ├── createAdmin.js       # provision a real administrator from env credentials
 │       ├── config/              # env, Mongoose connection, Cloudinary
 │       ├── models/              # User, Report, Category, Notification
 │       ├── controllers/         # auth, reports, admin, categories, users, notifications, dashboards
@@ -117,7 +118,7 @@ Add a translation by adding `"Exact English text": "বাংলা অনুব
 ### Requirements
 - Node.js 18+ (Node 24 tested).
 - npm 9+.
-- MongoDB (local or Atlas) **or** no configuration at all for development — see below.
+- MongoDB (local or Atlas). A real `MONGODB_URI` is required in every environment.
 - Optional Cloudinary account for photo uploads.
 
 ### Install
@@ -125,10 +126,10 @@ Add a translation by adding `"Exact English text": "বাংলা অনুব
 ```bash
 git init                 # if starting from a plain folder
 npm install
-npm install-scripts approve esbuild mongodb-memory-server
+npm install-scripts approve esbuild
 ```
 
-The second command is needed with npm 11+, which blocks install scripts by default. It allows Vite's esbuild binary and the dev MongoDB binary to be prepared.
+The second command is needed with npm 11+, which blocks install scripts by default. It allows Vite's esbuild binary to be prepared.
 
 ### Environment
 
@@ -143,15 +144,17 @@ cp client/.env.example client/.env
 | --- | --- |
 | `PORT` | API port (default `5000`). |
 | `NODE_ENV` | `development` or `production`. |
-| `MONGODB_URI` | MongoDB connection string. **Required in production.** Leave blank in development to use an ephemeral in-memory MongoDB. |
-| `JWT_SECRET` | Long random secret for signing tokens. Change in production. |
+| `MONGODB_URI` | MongoDB connection string. **Required in every environment**; the API refuses to start without it. |
+| `JWT_SECRET` | Long random secret for signing tokens. **Required.** |
 | `JWT_EXPIRES_IN` | Token lifetime, e.g. `7d`. |
-| `CLIENT_URL` | Allowed CORS origin(s), comma-separated, e.g. `http://localhost:5173`. |
-| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name. |
+| `CLIENT_URL` | Allowed CORS origin(s), comma-separated, e.g. `http://localhost:5173`. **Required.** |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (optional; uploads return 503 without it). |
 | `CLOUDINARY_API_KEY` | Cloudinary API key. |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret. |
-| `ADMIN_EMAIL` | Admin account email used by the seed script. |
-| `ADMIN_PASSWORD` | Admin password used by the seed script (required for production seeding). |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` | SMTP credentials. Required for password reset; reset requests return 503 without them. |
+| `EMAIL_FROM` | Sender address for reset emails. **Required.** |
+| `PASSWORD_RESET_TTL_MINUTES` | Reset link lifetime in minutes (default `30`). |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used only by `npm run create:admin` to provision the first real administrator. |
 
 **`client/.env`**
 
@@ -163,8 +166,8 @@ Never commit real credentials. `.env` files are git-ignored.
 
 ### MongoDB
 
-- **Development with zero setup:** leave `MONGODB_URI` empty. The server starts `mongodb-memory-server` (a real MongoDB engine) and seeds it automatically on every start. Data is ephemeral by design.
-- **Development/Production with MongoDB:** set `MONGODB_URI` (e.g. `mongodb://127.0.0.1:27017/tangail-watch` or an Atlas SRV URL). Geospatial and text indexes are created by the Mongoose models.
+- Set `MONGODB_URI` to a real deployment (e.g. `mongodb://127.0.0.1:27017/tangail-watch` or an Atlas SRV URL) in every environment. There is no in-memory or mock database fallback.
+- Geospatial and text indexes are created by the Mongoose models. Data persists in the configured database.
 
 ### Cloudinary
 
@@ -175,19 +178,16 @@ Create a Cloudinary account, copy the three `CLOUDINARY_*` values into `server/.
 
 No fake upload behaviour is implemented.
 
-### Seed data
+### Reference data and first administrator
 
 ```bash
-npm run seed
+npm run seed           # idempotently upsert 21 real categories and 33 subcategories
+npm run create:admin   # create the first administrator from ADMIN_* credentials
 ```
 
-This creates:
-- 9 categories and 6 subcategories;
-- an admin account (`ADMIN_EMAIL` / `ADMIN_PASSWORD`, dev fallback `admin@tangailwatch.local` / `Admin@12345`);
-- a demo citizen (`citizen@tangailwatch.local` / `Citizen@12345`);
-- 4 fictional reports prefixed with `[SAMPLE]` and a `Sample` badge — they are **not** real incidents.
+`npm run seed` only maintains the reference taxonomy in MongoDB (21 categories and 33 subcategories). It never deletes data and never creates users or reports. All reports and citizen accounts come from real submissions and registrations.
 
-When using the in-memory dev database, seeding also happens automatically on server start.
+`npm run create:admin` reads `ADMIN_EMAIL`, `ADMIN_PASSWORD` and optional `ADMIN_NAME` from `server/.env`. There are no default credentials.
 
 ### Run
 
@@ -197,7 +197,8 @@ npm run build        # production frontend build
 npm run preview -w client  # preview build on :4173 (proxies /api to :5000)
 npm start            # production API (after configure .env)
 npm run lint         # frontend ESLint
-npm run seed         # seed script
+npm run seed         # upsert reference categories/subcategories
+npm run create:admin # provision the first administrator
 ```
 
 Open <http://localhost:5173>.
@@ -273,17 +274,16 @@ The smoke scripts are development utilities and require the dev servers to be ru
 ## Known limitations
 
 - Without Cloudinary credentials there are no photo uploads; this is explicit, not simulated.
-- Without `MONGODB_URI` the dev database is in-memory and resets on each restart. Use a real MongoDB for persistence.
+- Password reset requires SMTP configuration; without it, reset requests return 503 and no preview link is generated.
 - In-app notifications are polled by RTK Query; WebSockets are intentionally out of MVP scope.
 - Email/SMS notifications, external authority integrations, automated verification and marker clustering are not implemented.
 - Map tiles require internet access to OpenStreetMap.
 - Localization covers the application UI and seeded category names. Free-text submitted by citizens is never auto-translated, and uncommon backend error strings fall back to their English source when no dictionary entry exists.
-- Sample data is fictional and labelled; do not treat it as real civic information.
 
 ## Recommended next steps
 
-1. Configure production MongoDB, JWT secret, CORS origin and Cloudinary.
-2. Run `npm run seed` once against the production database with strong admin credentials.
+1. Configure a real MongoDB, JWT secret, CORS origin, Cloudinary and SMTP.
+2. Run `npm run seed` once against the database, then `npm run create:admin` with strong credentials.
 3. Add automated test runners (Vitest/Playwright test suites) around the existing smoke scripts.
 4. Add marker clustering and offline map tiles if needed at scale.
 5. Add audit logs, two-factor authentication and email notifications before a public launch.

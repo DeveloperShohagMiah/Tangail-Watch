@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import Category from '../models/Category.js';
 import Report from '../models/Report.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -6,11 +7,25 @@ import { sendSuccess } from '../utils/apiResponse.js';
 
 const slugify = (value) =>
   value
+    .normalize('NFKD')
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, '')
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '');
+
+// Auto-generated slugs must be unique even when the same name is added twice,
+// and must stay usable for names written in a non-Latin script.
+const uniqueSlug = async (name) => {
+  const base = slugify(name) || `category-${randomUUID().slice(0, 8)}`;
+  let candidate = base;
+  let suffix = 2;
+  while (await Category.exists({ slug: candidate })) {
+    candidate = `${base}-${suffix++}`;
+  }
+  return candidate;
+};
 
 export const listCategories = asyncHandler(async (req, res) => {
   const includeInactive = req.user && ['admin', 'moderator'].includes(req.user.role) && req.query.includeInactive === 'true';
@@ -37,8 +52,12 @@ export const getCategory = asyncHandler(async (req, res) => {
 
 export const createCategory = asyncHandler(async (req, res) => {
   const { name, slug, description, icon, parentCategory, isActive, sortOrder } = req.body;
-  const finalSlug = slug?.trim() || slugify(name);
-  if (await Category.exists({ slug: finalSlug })) throw ApiError.conflict('That slug is already in use');
+  let finalSlug = slug?.trim();
+  if (finalSlug) {
+    if (await Category.exists({ slug: finalSlug })) throw ApiError.conflict('That slug is already in use');
+  } else {
+    finalSlug = await uniqueSlug(name);
+  }
   if (parentCategory && !(await Category.exists({ _id: parentCategory }))) {
     throw ApiError.badRequest('Parent category does not exist');
   }
@@ -59,12 +78,15 @@ export const updateCategory = asyncHandler(async (req, res) => {
   const category = await Category.findById(req.params.id);
   if (!category) throw ApiError.notFound('Category not found');
 
-  if (req.body.slug && req.body.slug !== category.slug) {
-    if (await Category.exists({ slug: req.body.slug })) throw ApiError.conflict('That slug is already in use');
-  }
-  if (req.body.parentCategory === category.id) throw ApiError.badRequest('A category cannot be its own parent');
+  // Optional fields preprocessed to `undefined` must not overwrite saved data.
+  const updates = Object.fromEntries(Object.entries(req.body).filter(([, value]) => value !== undefined));
 
-  Object.assign(category, req.body);
+  if (updates.slug && updates.slug !== category.slug) {
+    if (await Category.exists({ slug: updates.slug })) throw ApiError.conflict('That slug is already in use');
+  }
+  if (updates.parentCategory?.toString() === category.id) throw ApiError.badRequest('A category cannot be its own parent');
+
+  Object.assign(category, updates);
   await category.save();
   sendSuccess(res, { category }, 'Category updated');
 });

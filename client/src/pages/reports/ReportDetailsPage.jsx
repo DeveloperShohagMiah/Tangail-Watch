@@ -1,9 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
-import { MapPin, CalendarDays, ShieldCheck, AlertTriangle, ArrowLeft, Camera, Info, Eye } from 'lucide-react';
+import { MapPin, CalendarDays, ShieldCheck, AlertTriangle, ArrowLeft, Camera, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Badge } from '@/components/ui/badge.jsx';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert.jsx';
+import { Alert, AlertDescription } from '@/components/ui/alert.jsx';
 import { StatusBadge } from '@/components/common/StatusBadge.jsx';
 import { ErrorState } from '@/components/common/StateViews.jsx';
 import { ReportCard } from '@/components/reports/ReportCard.jsx';
@@ -84,7 +84,6 @@ export default function ReportDetailsPage() {
           {report.subcategory?.name && <Badge variant="secondary">{t(report.subcategory.name)}</Badge>}
           <StatusBadge status={report.status} />
           {report.verification?.isVerified && <Badge variant="success"><ShieldCheck className="mr-1 h-3 w-3" />{t('Verified')}</Badge>}
-          {report.isSample && <Badge variant="warning">{t('Sample data')}</Badge>}
         </div>
         <h1 className="text-balance text-4xl font-medium leading-[1.05] tracking-[-0.035em] sm:text-5xl lg:text-6xl">{report.title}</h1>
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
@@ -97,22 +96,11 @@ export default function ReportDetailsPage() {
       <div className="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
         {/* Main column */}
         <div className="min-w-0 space-y-12">
-          {(report.isSample || report.location?.approximate) && (
-            <div className="space-y-4">
-              {report.isSample && (
-                <Alert variant="warning" className="rounded-2xl">
-                  <Info className="h-4 w-4" />
-                  <AlertTitle>{t('Demonstration data')}</AlertTitle>
-                  <AlertDescription>{t('This is a fictional sample report included to demonstrate the platform. It does not describe a real incident in Tangail.')}</AlertDescription>
-                </Alert>
-              )}
-              {report.location?.approximate && (
-                <Alert className="rounded-2xl">
-                  <ShieldCheck className="h-4 w-4" />
-                  <AlertDescription>{t('This report is sensitive. The precise location and locality are hidden to protect privacy; the map shows an approximate area only.')}</AlertDescription>
-                </Alert>
-              )}
-            </div>
+          {report.location?.approximate && (
+            <Alert className="rounded-2xl">
+              <ShieldCheck className="h-4 w-4" />
+              <AlertDescription>{t('This report is sensitive. The precise location and locality are hidden to protect privacy; the map shows an approximate area only.')}</AlertDescription>
+            </Alert>
           )}
 
           <section aria-labelledby="report-description">

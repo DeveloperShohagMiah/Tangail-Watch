@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils.js';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { t } from '@/utils/localization.js';
-export function Logo({ compact = false, className, light = false }) {
+export function Logo({ compact = false, className, light = false, badge = null }) {
   const { t } = useLanguage();
   return (
     <Link to="/" className={cn('group inline-flex items-center gap-3', className)} aria-label={t("Tangail Watch home")}>
@@ -20,8 +20,12 @@ export function Logo({ compact = false, className, light = false }) {
       <span className="flex flex-col leading-none">
         <span className={cn('text-[15px] font-extrabold tracking-tight', light ? 'text-white' : 'text-foreground')}>{t("Tangail")}<span className="text-primary">{t("Watch")}</span>
         </span>
-        {!compact && (
-          <span className={cn('mt-1.5 text-[9px] font-bold uppercase tracking-[0.2em]', light ? 'text-white/70' : 'text-muted-foreground')}>{t("Community civic platform")}</span>
+        {badge ? (
+          <span className="mt-2 flex">{badge}</span>
+        ) : (
+          !compact && (
+            <span className={cn('mt-1.5 text-[9px] font-bold uppercase tracking-[0.2em]', light ? 'text-white/70' : 'text-muted-foreground')}>{t("Community civic platform")}</span>
+          )
         )}
       </span>
     </Link>

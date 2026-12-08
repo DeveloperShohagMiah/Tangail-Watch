@@ -178,12 +178,13 @@ export default function ReportIssuePage() {
             </ol>
           </div>
           <ul className="mt-5 hidden space-y-2 px-1 text-sm text-muted-foreground lg:block">
-            {[t('Moderated'), t('Privacy aware'), t('No fake statistics')].map((label) => (
+            {[t('Moderated'), t('Privacy aware')].map((label) => (
               <li key={label} className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" aria-hidden />{label}</li>
             ))}
           </ul>
-          <Button variant="link" size="sm" className="mt-3 hidden px-1 font-medium lg:inline-flex" onClick={() => navigate('/about#guidelines')}>
-            {t('Read our community guidelines before submitting')}<ChevronRight className="h-4 w-4" />
+          <Button variant="link" size="sm" className="mt-3 hidden w-full justify-start whitespace-normal px-1 py-1.5 text-left font-medium leading-snug lg:inline-flex" onClick={() => navigate('/about#guidelines')}>
+            <span className="min-w-0">{t('Read our community guidelines before submitting')}</span>
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
           </Button>
         </aside>
 
@@ -340,8 +341,9 @@ export default function ReportIssuePage() {
             </form>
           </Form>
 
-          <Button variant="link" size="sm" className="mt-6 px-0 font-medium lg:hidden" onClick={() => navigate('/about#guidelines')}>
-            {t('Read our community guidelines before submitting')}<ChevronRight className="h-4 w-4" />
+          <Button variant="link" size="sm" className="mt-6 w-full justify-start whitespace-normal px-0 py-1.5 text-left font-medium leading-snug lg:hidden" onClick={() => navigate('/about#guidelines')}>
+            <span className="min-w-0">{t('Read our community guidelines before submitting')}</span>
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
           </Button>
         </div>
       </div>

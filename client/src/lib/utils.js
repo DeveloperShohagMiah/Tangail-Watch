@@ -12,6 +12,26 @@ import {
   Eye,
   Trash2,
   CircleHelp,
+  Zap,
+  HeartPulse,
+  GraduationCap,
+  Store,
+  Waves,
+  PawPrint,
+  Wind,
+  Trees,
+  Church,
+  Accessibility,
+  CloudRain,
+  Wifi,
+  Lightbulb,
+  Bug,
+  Cross,
+  Receipt,
+  Utensils,
+  Volume2,
+  Factory,
+  CloudLightning,
 } from 'lucide-react';
 
 export function cn(...inputs) {
@@ -28,6 +48,26 @@ export const categoryIcons = {
   eye: Eye,
   trash: Trash2,
   'circle-help': CircleHelp,
+  zap: Zap,
+  'heart-pulse': HeartPulse,
+  'graduation-cap': GraduationCap,
+  store: Store,
+  waves: Waves,
+  'paw-print': PawPrint,
+  wind: Wind,
+  trees: Trees,
+  church: Church,
+  accessibility: Accessibility,
+  'cloud-rain': CloudRain,
+  wifi: Wifi,
+  lightbulb: Lightbulb,
+  bug: Bug,
+  cross: Cross,
+  receipt: Receipt,
+  utensils: Utensils,
+  'volume-2': Volume2,
+  factory: Factory,
+  'cloud-lightning': CloudLightning,
 };
 
 export function CategoryIcon({ name = 'circle-help', className }) {
@@ -66,6 +106,18 @@ export function timeAgo(value) {
 export function truncate(text, length = 140) {
   if (!text) return '';
   return text.length > length ? `${text.slice(0, length).trimEnd()}…` : text;
+}
+
+/** Build a URL-safe slug from a title/name (keeps letters from any script). */
+export function slugify(value = '') {
+  return value
+    .normalize('NFKD')
+    .toLowerCase()
+    .trim()
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 export function getInitials(name = '') {

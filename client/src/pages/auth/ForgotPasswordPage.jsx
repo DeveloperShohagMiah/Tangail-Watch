@@ -20,7 +20,6 @@ export default function ForgotPasswordPage() {
   const reduceMotion = useReducedMotion();
   const [forgot, { isLoading }] = useForgotPasswordMutation();
   const [sent, setSent] = React.useState(false);
-  const [previewUrl, setPreviewUrl] = React.useState('');
   const form = useForm({
     resolver: useZodResolver(createForgotPasswordSchema),
     defaultValues: { email: '' },
@@ -28,9 +27,8 @@ export default function ForgotPasswordPage() {
 
   const onSubmit = async ({ email }) => {
     try {
-      const result = await forgot(email).unwrap();
+      await forgot(email).unwrap();
       setSent(true);
-      if (result.data?.devResetUrl) setPreviewUrl(result.data.devResetUrl);
       toast.success(t('If an account exists, a reset link has been sent.'));
     } catch (error) {
       toast.error(errorMessage(error));
@@ -60,11 +58,6 @@ export default function ForgotPasswordPage() {
             <div role="status" className="rounded-2xl border border-success/30 border-l-4 border-l-success bg-success/5 p-5">
               <p className="flex items-center gap-2 text-sm font-semibold text-success"><CheckCircle2 className="h-4 w-4" aria-hidden />{t('Check your inbox')}</p>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('If an account exists for that email, a reset link is on its way. The link expires in 30 minutes.')}</p>
-              {previewUrl && (
-                <a href={previewUrl} className="focus-ring mt-4 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-primary underline-offset-4 hover:underline">
-                  {t('Open development reset link')} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                </a>
-              )}
             </div>
             <Button asChild variant="outline" size="lg" className="h-14 w-full rounded-full text-[15px]">
               <Link to="/login"><ArrowLeft className="h-4 w-4" aria-hidden /> {t('Back to sign in')}</Link>

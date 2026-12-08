@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Settings2, Database, CloudUpload, FileWarning, Tags } from 'lucide-react';
+import { Settings2, Database, CloudUpload, Tags } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx';
 import { Badge } from '@/components/ui/badge.jsx';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert.jsx';
-
 import { useLanguage } from '@/hooks/useLanguage.js';
 import DashboardPageHeader from '@/components/dashboard/DashboardPageHeader.jsx';
 export default function AdminSettingsPage() {
@@ -12,12 +10,6 @@ export default function AdminSettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <DashboardPageHeader title={t('Admin settings')} description={t('Operational notes for platform administrators.')} icon={Settings2} />
-
-      <Alert variant="warning">
-        <FileWarning className="h-4 w-4" />
-        <AlertTitle>{t("Sample data in development")}</AlertTitle>
-        <AlertDescription>{t("When running without MONGODB_URI, the in-memory database is seeded on every start with clearly-labelled fictional reports. Configure a real MongoDB deployment for production use.")}</AlertDescription>
-      </Alert>
 
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Database className="h-4 w-4 text-primary" />{t("Data & storage")}</CardTitle><CardDescription>{t("MongoDB is the source of truth for reports, users, categories and notifications.")}</CardDescription></CardHeader>

@@ -39,7 +39,6 @@ export const about = {
   'Publication of a report does not imply that an allegation has been proven.': 'কোনো রিপোর্ট প্রকাশ মানে এই নয় যে অভিযোগটি প্রমাণিত হয়েছে।',
   'Contact': 'যোগাযোগ',
   'For questions, feedback, or moderation requests, use the in-app “Report inappropriate” action on a report, or contact the platform administrator through the details published by your community organisation.': 'প্রশ্ন, মতামত বা মডারেশন অনুরোধের জন্য রিপোর্টের “অনুচিত রিপোর্ট করুন” অপশন ব্যবহার করুন অথবা আপনার কমিউনিটি সংগঠনের প্রকাশিত তথ্যের মাধ্যমে প্রশাসকের সাথে যোগাযোগ করুন।',
-  'We do not publish a public email address in this demo to avoid unsolicited mail. Deployment operators should add their contact details here.': 'অনাকাঙ্ক্ষিত মেইল এড়াতে এই ডেমোতে পাবলিক ইমেইল প্রকাশ করা হয় না। ডেপ্লয়মেন্ট অপারেটরদের এখানে তাদের যোগাযোগের তথ্য যোগ করা উচিত।',
   'Platform': 'প্ল্যাটফর্ম',
   'Community': 'কমিউনিটি',
   'Legal': 'আইনি',

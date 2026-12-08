@@ -3,6 +3,7 @@ import ScrollToTop from '@/components/common/ScrollToTop.jsx';
 import PublicLayout from '@/layouts/PublicLayout.jsx';
 import DashboardLayout from '@/layouts/DashboardLayout.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
+import { CITIZEN_ROLES, STAFF_ROLES, ADMIN_ROLES } from '@/lib/permissions.js';
 
 import HomePage from '@/pages/home/HomePage.jsx';
 import ReportsPage from '@/pages/reports/ReportsPage.jsx';
@@ -49,7 +50,7 @@ export default function AppRoutes() {
         <Route path="reset-password" element={<ResetPasswordPage />} />
         </Route>
 
-        <Route element={<ProtectedRoute><DashboardLayout variant="citizen" /></ProtectedRoute>}>
+        <Route element={<ProtectedRoute roles={CITIZEN_ROLES}><DashboardLayout variant="citizen" /></ProtectedRoute>}>
           <Route path="dashboard" element={<DashboardOverviewPage />} />
           <Route path="dashboard/my-reports" element={<MyReportsPage />} />
           <Route path="dashboard/my-reports/:id" element={<MyReportDetailPage />} />
@@ -58,14 +59,20 @@ export default function AppRoutes() {
           <Route path="dashboard/settings" element={<SettingsPage />} />
         </Route>
 
-        <Route element={<ProtectedRoute roles={['admin', 'moderator']}><DashboardLayout variant="admin" /></ProtectedRoute>}>
+        <Route element={<ProtectedRoute roles={STAFF_ROLES}><DashboardLayout variant="admin" /></ProtectedRoute>}>
           <Route path="admin" element={<AdminOverviewPage />} />
           <Route path="admin/reports" element={<AdminReportsPage />} />
           <Route path="admin/reports/:id" element={<AdminReportDetailPage />} />
-          <Route path="admin/users" element={<AdminUsersPage />} />
           <Route path="admin/categories" element={<AdminCategoriesPage />} />
           <Route path="admin/notifications" element={<AdminNotificationsPage />} />
-          <Route path="admin/settings" element={<AdminSettingsPage />} />
+          <Route
+            path="admin/users"
+            element={<ProtectedRoute roles={ADMIN_ROLES}><AdminUsersPage /></ProtectedRoute>}
+          />
+          <Route
+            path="admin/settings"
+            element={<ProtectedRoute roles={ADMIN_ROLES}><AdminSettingsPage /></ProtectedRoute>}
+          />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

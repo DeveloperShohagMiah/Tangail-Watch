@@ -1,5 +1,5 @@
 import { api } from '@/app/api.js';
-import { setUser, clearUser } from './authSlice.js';
+import { setUser, logoutStarted, clearUser } from './authSlice.js';
 
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -28,13 +28,15 @@ export const authApi = api.injectEndpoints({
     logout: builder.mutation({
       query: () => ({ url: '/auth/logout', method: 'POST' }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
-        dispatch(clearUser());
-        dispatch(api.util.resetApiState());
+        // Ignore any in-flight /auth/me response until the cookie is cleared.
+        dispatch(logoutStarted());
         try {
           await queryFulfilled;
         } catch {
           /* local logout still succeeds */
         }
+        dispatch(clearUser());
+        dispatch(api.util.resetApiState());
       },
     }),
     forgotPassword: builder.mutation({
@@ -45,12 +47,12 @@ export const authApi = api.injectEndpoints({
     }),
     me: builder.query({
       query: () => '/auth/me',
-      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+      async onQueryStarted(_arg, { dispatch, getState, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          dispatch(setUser(data.data.user));
+          if (!getState().auth.isLoggingOut) dispatch(setUser(data.data.user));
         } catch {
-          dispatch(clearUser());
+          if (!getState().auth.isLoggingOut) dispatch(clearUser());
         }
       },
       providesTags: ['User'],

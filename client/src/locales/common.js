@@ -10,7 +10,6 @@ export const common = {
   Register: 'নিবন্ধন',
   'Report an issue': 'সমস্যা জানান',
   'Admin panel': 'অ্যাডমিন প্যানেল',
-  'My dashboard': 'আমার ড্যাশবোর্ড',
   Dashboard: 'ড্যাশবোর্ড',
   'Back to site': 'সাইটে ফিরে যান',
   'Back home': 'হোমে ফিরে যান',
