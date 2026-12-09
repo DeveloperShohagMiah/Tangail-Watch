@@ -1,8 +1,8 @@
 export const home = {
   'Built for Tangail, Bangladesh': 'টাঙ্গাইল, বাংলাদেশের জন্য নির্মিত',
-  'See it. Report it.': 'দেখুন। জানান।',
-  'Improve Tangail.': 'টাঙ্গাইলকে উন্নত করুন।',
-  'Help make Tangail safer, cleaner and better. Report local issues, track progress, and keep your community informed — all in one place.': 'টাঙ্গাইলকে আরও নিরাপদ, পরিচ্ছন্ন ও উন্নত করতে সাহায্য করুন। স্থানীয় সমস্যা জানান, অগ্রগতি ট্র্যাক করুন এবং আপনার কমিউনিটিকে অবগত রাখুন — সব এক জায়গায়।',
+  'See it. Report it.': 'দেখুন । জানান ।',
+  'Improve Tangail.': 'টাঙ্গাইলকে উন্নত করুন!',
+  'Help make Tangail safer, cleaner and better. Report local issues, track progress, and keep your community informed — all in one place.': 'টাঙ্গাইলকে আরও নিরাপদ, পরিচ্ছন্ন ও উন্নত করতে সাহায্য করুন। স্থানীয় সমস্যা জানান, অ্যাপডেট থেকে অবগত রাখুন — সব এক প্ল্যাটফর্মে।',
   'Moderated submissions': 'মডারেট করা জমা',
   'Community powered': 'কমিউনিটি দ্বারা পরিচালিত',
   'Searchable & mapped': 'অনুসন্ধানযোগ্য ও মানচিত্রে',

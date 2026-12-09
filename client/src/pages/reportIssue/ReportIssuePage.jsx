@@ -370,7 +370,7 @@ export default function ReportIssuePage() {
 
               {/* Sticky action bar */}
               <div className=" bottom-4 z-30 rounded-xl border border-border bg-background/90 p-4 shadow-lg backdrop-blur">
-                <div className="mb-3 rounded-lg border border-amber-400 bg-amber-200 px-4 py-3 text-black">
+                <div className="mb-3 rounded-lg border border-amber-300 bg-amber-100 px-4 py-3 text-black">
                   <div className="flex gap-2 items-center">
                     <Info size={14} className='text-amber-600' />
                     <p className="text-sm font-bold">{t('Moderation notice')}</p>

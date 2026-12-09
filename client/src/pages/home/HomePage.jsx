@@ -1,9 +1,8 @@
-import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import {
   Activity, AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2,
-  FileCheck2, Layers3, MapPin, Pause, Play, RefreshCw, Search, ShieldCheck, Sparkles, Users,
+  Eye, FileCheck2, Info, Layers3, MapPin, RefreshCw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
@@ -27,7 +26,25 @@ const getGallery = () => [
   { src: '/images/tangail-misty.jpg', title: t('Misty mornings'), caption: t('Quiet mornings along the beel') },
 ];
 
-const getHeadline = () => t('See it. Report it.').split(' ');
+// Soft green light trails echo the curves in the hero artwork.
+function HeroGlow() {
+  return (
+    <svg className="pointer-events-none absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="hero-trail" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#49f26a" stopOpacity="0" />
+          <stop offset="45%" stopColor="#49f26a" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="#a8ff8a" stopOpacity="0" />
+        </linearGradient>
+        <filter id="hero-trail-blur"><feGaussianBlur stdDeviation="16" /></filter>
+      </defs>
+      <path d="M-120 90 C 200 -60, 470 120, 610 420 S 780 820, 1280 940" stroke="url(#hero-trail)" strokeWidth="80" fill="none" filter="url(#hero-trail-blur)" opacity="0.35" />
+      <path d="M-120 90 C 200 -60, 470 120, 610 420 S 780 820, 1280 940" stroke="url(#hero-trail)" strokeWidth="2" fill="none" opacity="0.5" />
+      <path d="M-120 790 C 260 610, 500 850, 820 720 S 1200 590, 1560 760" stroke="url(#hero-trail)" strokeWidth="80" filter="url(#hero-trail-blur)" fill="none" opacity="0.3" />
+      <path d="M-120 790 C 260 610, 500 850, 820 720 S 1200 590, 1560 760" stroke="url(#hero-trail)" strokeWidth="2" fill="none" opacity="0.45" />
+    </svg>
+  );
+}
 
 // The headline reveal is the one orchestrated moment on the page.
 const getWordVariants = (reduce) => ({
@@ -73,20 +90,13 @@ function SectionHeader({ title, description, action }) {
 export default function HomePage() {
   const { t, formatNumber } = useLanguage();
   const gallery = getGallery();
-  const headlineOne = getHeadline();
-  const heroVideoRef = useRef(null);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(true);
+  const headline = t('See it. Report it.');
+  const improveLine = t('Improve Tangail.');
+  const [improveAccent, ...improveRest] = improveLine.split(' ');
   const reduceMotion = useReducedMotion();
   const wordVariants = getWordVariants(reduceMotion);
   const { scrollY } = useScroll();
   const heroParallax = useTransform(scrollY, [0, 800], [0, reduceMotion ? 0 : 100]);
-
-  const toggleHeroVideo = () => {
-    const video = heroVideoRef.current;
-    if (!video) return;
-    if (video.paused) video.play().catch(() => setIsVideoPlaying(false));
-    else video.pause();
-  };
 
   const {
     data: statsData, isLoading: statsLoading, isError: statsError,
@@ -104,131 +114,109 @@ export default function HomePage() {
     { label: t('Active categories'), value: stats.categories, icon: Layers3 },
   ];
 
-  const promises = [
-    { icon: ShieldCheck, label: t('Moderated submissions') },
-    { icon: Users, label: t('Community powered') },
-    { icon: Search, label: t('Searchable & mapped') },
-    { icon: Sparkles, label: t('Transparent') },
-  ];
-
   return (
     <div className="relative isolate overflow-hidden">
       {/* ---------------------------------- Hero ---------------------------------- */}
-      <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-deep">
-        <motion.div className="pointer-events-none absolute inset-0 -z-20" style={{ y: heroParallax }}>
-          <video
-            ref={heroVideoRef}
-            className="hero-nature-video h-[115%] w-full object-cover"
-            autoPlay muted loop playsInline preload="metadata"
-            poster="/images/hero-nature-poster.jpg"
-            onPlay={() => setIsVideoPlaying(true)}
-            onPause={() => setIsVideoPlaying(false)}
-          >
-            <source src="/videos/bangladesh-nature.mp4" type="video/mp4" />
-          </video>
+      <section className="relative isolate flex min-h-[calc(100svh-4.5rem)] flex-col overflow-hidden bg-deep">
+        <motion.div className="pointer-events-none absolute inset-0 -z-30" style={{ y: heroParallax }}>
+          <img
+            src="/images/hero-monument.jpg"
+            alt=""
+            aria-hidden="true"
+            onError={(event) => { event.currentTarget.src = '/images/tangail-landscape.jpg'; }}
+            className="h-[115%] w-full object-cover object-center"
+          />
         </motion.div>
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-deep/90 via-deep/50 to-deep/20" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/5 bg-gradient-to-t from-deep via-deep/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 -z-20 bg-gradient-to-r from-[#041b14]/92 via-[#06281e]/60 to-[#06281e]/10" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-1/2 bg-gradient-to-t from-[#03150f] via-[#03150f]/70 to-transparent" />
+        <HeroGlow />
 
-        <div className="container-page pointer-events-none absolute inset-x-0 top-5 z-30 flex justify-end">
-          <button
-            type="button"
-            onClick={toggleHeroVideo}
-            aria-pressed={!isVideoPlaying}
-            className="focus-ring glass-dark pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-xs font-medium text-white/80 transition hover:text-white sm:w-auto sm:gap-2 sm:px-4"
-            aria-label={isVideoPlaying ? t('Pause background video') : t('Play background video')}
-          >
-            {isVideoPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">{isVideoPlaying ? t('Pause film') : t('Play film')}</span>
-          </button>
-        </div>
+        <div className="container-page relative z-10 flex flex-1 flex-col pb-8 pt-10 lg:pt-14">
+          <div className="grid flex-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+            <div className="text-center lg:text-left">
+              <p className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-emerald-200/90">
+                <MapPin className="h-4 w-4" /> {t('Tangail, Bangladesh')}
+              </p>
 
-        <div className="container-page relative z-10 grid flex-1 items-center gap-14 pb-12 pt-0 lg:grid-cols-12 lg:gap-16 lg:pt-32">
-          <div className="flex min-h-[calc(100svh-4.5rem)] flex-col justify-center text-center lg:col-span-6 lg:block lg:min-h-0 lg:text-left">
-            <p className="mb-5 inline-flex items-center justify-center gap-2 self-center text-sm font-medium text-emerald-200/90 lg:mb-7 lg:justify-start lg:self-start">
-              <MapPin className="h-4 w-4" /> {t('Built for Tangail, Bangladesh')}
-            </p>
+              <motion.h1
+                initial="hidden"
+                animate="visible"
+                variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } }}
+                className="text-[clamp(3rem,7.6vw,6.5rem)] font-bold leading-[0.99] tracking-[-0.045em] text-white"
+              >
+                <motion.span variants={wordVariants} className="block">{headline}</motion.span>
+                <motion.span variants={wordVariants} className="block">
+                  <span className="text-[#5ce65c]">{improveAccent}</span>{' '}
+                  <span>{improveRest.join(' ')}</span>
+                </motion.span>
+              </motion.h1>
 
-            <motion.h1
-              initial="hidden"
-              animate="visible"
-              variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } }}
-              className="text-balance text-[clamp(2.5rem,6.5vw,5rem)] font-bold leading-[1.1] tracking-[-0.04em] text-white"
-            >
-              <span className="block">
-                {headlineOne.map((word, i) => (
-                  <motion.span key={`${word}-${i}`} variants={wordVariants} className="mr-[0.2em] inline-block">{word}</motion.span>
-                ))}
-              </span>
-              <span className="block pb-2">
-                <motion.span variants={wordVariants} className="inline-block text-white/45">{t('Improve Tangail.')}</motion.span>
-              </span>
-            </motion.h1>
+              <p className="mx-auto mt-7 max-w-lg text-pretty text-base leading-[1.8] text-white/65 sm:text-lg lg:mx-0">
+                {t('Help make Tangail safer, cleaner and better. Report local issues, track progress, and keep your community informed — all in one place.')}
+              </p>
 
-            <p className="mt-6 max-w-md text-pretty text-base leading-relaxed text-white/70 sm:text-lg lg:mt-8 mx-auto lg:mx-0">
-              {t('Help make Tangail safer, cleaner and better. Report local issues, track progress, and keep your community informed — all in one place.')}
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:mt-10 lg:justify-start">
-              <PillLink to="/report-issue">{t('Report an issue')}</PillLink>
-              <Button asChild variant="ghost" size="lg" className="h-14 rounded-full px-6 text-[15px] text-white hover:bg-white/10 hover:text-white">
-                <Link to="/reports">{t('Explore reports')}</Link>
-              </Button>
+              <div className="mt-9 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+                <Button asChild className="group h-14 rounded-full bg-[#39d353] pl-7 pr-2 text-[15px] font-semibold text-[#04231a] shadow-[0_20px_45px_-15px_rgba(57,211,83,0.65)] hover:bg-[#4ce664]">
+                  <Link to="/report-issue">
+                    {t('Report an issue')}
+                    <span className="ml-4 grid h-10 w-10 place-items-center rounded-full bg-[#052a1b] text-white transition-transform duration-500 group-hover:translate-x-1 motion-reduce:transition-none">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="lg" className="h-14 rounded-full border-white/25 bg-white/5 px-7 text-[15px] font-semibold text-white hover:bg-white/10 hover:text-white">
+                  <Link to="/reports"><Eye className="h-4 w-4" />{t('View details')}</Link>
+                </Button>
+              </div>
             </div>
 
-            <ul className="mt-9 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm text-white/60 lg:mt-12 lg:justify-start">
-              {promises.map((item) => (
-                <li key={item.label} className="flex items-center gap-2">
-                  <item.icon className="h-4 w-4 text-emerald-300" aria-hidden /> {item.label}
-                </li>
-              ))}
-            </ul>
+            {/* Live map: the memorable element of the page */}
+            <Reveal variant="scale" delay={0.4} duration={1}>
+              <div className="rounded-[26px] border border-white/15 bg-[#06281e]/55 p-3 shadow-[0_60px_120px_-40px_rgba(0,0,0,0.95)] ring-1 ring-inset ring-white/5 backdrop-blur-2xl">
+                <div className="flex items-center justify-between gap-4 px-3 py-2.5">
+                  <span className="flex items-center gap-2.5 text-sm font-medium text-white/90">
+                    <span className="relative flex h-2 w-2" aria-hidden>
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                    </span>
+                    {t('Live community map')}
+                  </span>
+                  <span className="text-sm tabular-nums text-white/60">
+                    {statsLoading ? '—' : formatNumber(stats.approved ?? 0)} {t('Community reports')}
+                  </span>
+                </div>
+                <ReportMap reports={reports} height="360px" className="rounded-2xl" />
+                <div className="mt-2.5 flex items-center justify-between gap-4 px-3 pb-2">
+                  <p className="flex items-center gap-2 text-xs text-white/55">
+                    <Info className="h-3.5 w-3.5 shrink-0" aria-hidden />{t('See where approved reports are located across the district.')}
+                  </p>
+                  <Link to="/map" className="focus-ring inline-flex shrink-0 items-center gap-1 rounded text-xs font-semibold text-emerald-300 hover:underline">
+                    {t('Explore the map')}<ArrowUpRight className="h-3 w-3" />
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
           </div>
 
-          {/* Live map: the memorable element of the page */}
-          <Reveal variant="scale" delay={0.4} duration={1} className="lg:col-span-6">
-            <div className="glass-dark rounded-[2rem] border border-white/15 p-3 shadow-[0_60px_120px_-40px_rgba(0,0,0,0.95)] ring-1 ring-inset ring-white/5">
-              <div className="mb-3 flex items-center justify-between gap-4 px-3 pt-2">
-                <span className="flex items-center gap-2.5 text-sm font-medium text-white/90">
-                  <span className="relative flex h-2 w-2" aria-hidden>
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                  </span>
-                  {t('Live community map')}
-                </span>
-                <span className="text-sm tabular-nums text-white/60">
-                  {statsLoading ? '—' : formatNumber(stats.approved ?? 0)} {t('Community reports')}
-                </span>
-              </div>
-              <ReportMap reports={reports} height="440px" className="rounded-3xl" />
-              <div className="mt-3 flex items-center justify-between gap-4 px-3 pb-2">
-                <p className="text-xs text-white/60">{t('See where approved reports are located across the district.')}</p>
-                <Link to="/map" className="focus-ring inline-flex shrink-0 items-center gap-1 rounded text-xs font-semibold text-emerald-300 hover:underline">
-                  {t('Explore the map')}<ArrowUpRight className="h-3 w-3" />
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-
-        {/* Stats live inside the hero as a glass bar */}
-        <div id="impact" className="min-w-5xl max-w-7xl mx-auto relative z-10 pb-8">
-          <dl className="glass-dark grid grid-cols-2 overflow-hidden rounded-xl border border-border/10 sm:grid-cols-4">
-            {statCards.map((stat) => (
-              <div key={stat.label} className="border-border/10 p-6 even:border-l sm:border-l sm:first:border-l-0 [&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-t-0">
-                <dt className="flex items-center gap-2 text-xs font-medium text-white/60">
-                  <stat.icon className="h-4 w-4 text-emerald-300" aria-hidden /> {stat.label}
-                </dt>
-                <dd className="mt-3">
-                  {statsLoading || statsError ? (
-                    <Skeleton className="h-10 w-16 bg-white/10" />
-                  ) : (
-                    <span className="text-4xl font-medium tabular-nums tracking-tight text-white sm:text-5xl">{formatNumber(stat.value ?? 0)}</span>
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {/* Stats live inside the hero as a glass bar */}
+          <div id="impact" className="relative z-10 mx-auto mt-10 w-full max-w-7xl">
+            <dl className="glass-dark grid grid-cols-2 overflow-hidden rounded-2xl border border-white/10 sm:grid-cols-4">
+              {statCards.map((stat) => (
+                <div key={stat.label} className="border-border/10 p-6 even:border-l sm:border-l sm:first:border-l-0 [&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-t-0">
+                  <dt className="flex items-center gap-2 text-xs font-medium text-white/60">
+                    <stat.icon className="h-4 w-4 text-emerald-300" aria-hidden /> {stat.label}
+                  </dt>
+                  <dd className="mt-3">
+                    {statsLoading || statsError ? (
+                      <Skeleton className="h-10 w-16 bg-white/10" />
+                    ) : (
+                      <span className="text-4xl font-medium tabular-nums tracking-tight text-white sm:text-5xl">{formatNumber(stat.value ?? 0)}</span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 
