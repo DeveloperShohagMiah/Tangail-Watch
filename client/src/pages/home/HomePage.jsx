@@ -131,7 +131,7 @@ export default function HomePage() {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-1/2 bg-gradient-to-t from-[#03150f] via-[#03150f]/70 to-transparent" />
         <HeroGlow />
 
-        <div className="container-page relative z-10 flex flex-1 flex-col pb-8 pt-10 lg:pt-14">
+        <div className="container-page relative z-10 flex flex-1 flex-col py-10 lg:py-30">
           <div className="grid flex-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div className="text-center lg:text-left">
               <p className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-emerald-200/90">
@@ -142,7 +142,7 @@ export default function HomePage() {
                 initial="hidden"
                 animate="visible"
                 variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } }}
-                className="text-[clamp(3rem,7.6vw,6.5rem)] font-bold leading-[0.99] tracking-[-0.045em] text-white"
+                className="text-[clamp(2.75rem,6.8vw,5.75rem)] font-bold leading-[0.99] tracking-[-0.045em] text-white"
               >
                 <motion.span variants={wordVariants} className="block">{headline}</motion.span>
                 <motion.span variants={wordVariants} className="block">
@@ -185,7 +185,7 @@ export default function HomePage() {
                     {statsLoading ? '—' : formatNumber(stats.approved ?? 0)} {t('Community reports')}
                   </span>
                 </div>
-                <ReportMap reports={reports} height="360px" className="rounded-2xl" />
+                <ReportMap reports={reports} height="340px" className="rounded-2xl" />
                 <div className="mt-2.5 flex items-center justify-between gap-4 px-3 pb-2">
                   <p className="flex items-center gap-2 text-xs text-white/55">
                     <Info className="h-3.5 w-3.5 shrink-0" aria-hidden />{t('See where approved reports are located across the district.')}
@@ -199,7 +199,7 @@ export default function HomePage() {
           </div>
 
           {/* Stats live inside the hero as a glass bar */}
-          <div id="impact" className="relative z-10 mx-auto mt-10 w-full max-w-7xl">
+          <div id="impact" className="relative z-10 mx-auto mt-8 w-full max-w-7xl lg:mt-10">
             <dl className="glass-dark grid grid-cols-2 overflow-hidden rounded-2xl border border-white/10 sm:grid-cols-4">
               {statCards.map((stat) => (
                 <div key={stat.label} className="border-border/10 p-6 even:border-l sm:border-l sm:first:border-l-0 [&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-t-0">

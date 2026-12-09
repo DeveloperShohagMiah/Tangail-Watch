@@ -183,7 +183,7 @@ export function Navbar() {
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-3 border-b border-border/50 py-4 font-serif text-2xl transition-colors',
+                        'flex items-center gap-3 border-b border-border/50 py-4 text-xl transition-colors',
                         isActive ? 'text-primary' : 'text-foreground/80 hover:text-foreground',
                       )
                     }
