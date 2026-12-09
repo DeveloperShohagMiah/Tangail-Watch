@@ -134,7 +134,7 @@ export default function AdminReportDetailPage() {
             <CardHeader><CardTitle className="text-base">{t("Location & metadata")}</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-3 text-sm sm:grid-cols-2">
-                <div><p className="text-muted-foreground">{t("Upazila")}</p><p className="font-medium">{report.upazila || '—'}</p></div>
+                <div><p className="text-muted-foreground">{t("Upazila")}</p><p className="font-medium">{report.upazila ? t(report.upazila) : '—'}</p></div>
                 <div><p className="text-muted-foreground">{t("Union / Ward")}</p><p className="font-medium">{report.unionOrWard || '—'}</p></div>
                 <div><p className="text-muted-foreground">{t("Locality")}</p><p className="font-medium">{report.locality || '—'}</p></div>
                 <div><p className="text-muted-foreground">{t("Priority")}</p><p className="font-medium capitalize">{t(report.priority)}</p></div>

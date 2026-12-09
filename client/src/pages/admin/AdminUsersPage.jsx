@@ -205,7 +205,7 @@ export default function AdminUsersPage() {
                   name="upazila"
                   label={t('Upazila')}
                   placeholder={t('Select upazila')}
-                  options={UPZILAS.map((value) => ({ value, label: value }))}
+                  options={UPZILAS.map((value) => ({ value, label: t(value) }))}
                 />
               </div>
               <FormInput control={createForm.control} name="locality" label={t('Locality')} placeholder={t('Your neighbourhood')} />

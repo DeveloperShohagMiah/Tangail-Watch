@@ -109,7 +109,7 @@ export default function RegisterPage() {
 
             <FormSection title={t('Optional details')}>
               <div className="grid gap-5 sm:grid-cols-2">
-                <FormSelect control={form.control} name="upazila" label={t('Upazila (optional)')} placeholder={t('Select upazila')} options={UPZILAS.map((value) => ({ value, label: value }))} />
+                <FormSelect control={form.control} name="upazila" label={t('Upazila (optional)')} placeholder={t('Select upazila')} options={UPZILAS.map((value) => ({ value, label: t(value) }))} />
                 <FormInput control={form.control} name="locality" label={t('Locality (optional)')} placeholder={t('Neighbourhood or landmark')} icon={MapPin} />
               </div>
             </FormSection>

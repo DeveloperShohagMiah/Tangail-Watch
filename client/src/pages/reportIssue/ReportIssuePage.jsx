@@ -290,7 +290,7 @@ export default function ReportIssuePage() {
 
               <Section id="location" number="2" title={t('Location')} description={t('Exact coordinates are optional — you can describe the place instead.')}>
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <FormSelect control={form.control} name="upazila" label={t('Upazila')} placeholder={t('Choose an upazila')} options={UPZILAS.map((value) => ({ value, label: value }))} required />
+                  <FormSelect control={form.control} name="upazila" label={t('Upazila')} placeholder={t('Choose an upazila')} options={UPZILAS.map((value) => ({ value, label: t(value) }))} required />
                   <FormInput control={form.control} name="unionOrWard" label={t('Union, municipality or ward')} placeholder={t('e.g. Ward 4')} />
                 </div>
                 <FormInput control={form.control} name="locality" label={t('Locality or landmark')} placeholder={t('e.g. Near the central bus stand')} />

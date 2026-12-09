@@ -54,7 +54,7 @@ function ReportListItem({ report, selected, onSelect, formatDate, t }) {
           {report.location?.approximate && <Badge variant="outline" className="text-[10px]">{t('Masked')}</Badge>}
         </span>
         <span className="mt-2.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <MapPin className="h-3 w-3 shrink-0" aria-hidden />{report.upazila || t('Tangail')} · {formatDate(report.createdAt)}
+          <MapPin className="h-3 w-3 shrink-0" aria-hidden />{report.upazila ? t(report.upazila) : t('Tangail')} · {formatDate(report.createdAt)}
         </span>
       </span>
     </Link>
@@ -246,7 +246,7 @@ export default function MapPage() {
                 value={filters.upazila}
                 onValueChange={(v) => update('upazila', v)}
                 ariaLabel={t('Filter by upazila')}
-                options={[{ value: '', label: t('All upazilas') }, ...UPZILAS.map((u) => ({ value: u, label: u }))]}
+                options={[{ value: '', label: t('All upazilas') }, ...UPZILAS.map((u) => ({ value: u, label: t(u) }))]}
               />
             </div>
           </div>

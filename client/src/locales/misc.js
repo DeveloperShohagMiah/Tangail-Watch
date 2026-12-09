@@ -6,6 +6,7 @@ export const misc = {
   Current: 'বর্তমান',
   Completed: 'সম্পন্ন',
   'Not published': 'প্রকাশিত হয়নি',
+  'No location details': 'কোনো অবস্থানের বিবরণ নেই',
   'No reports found': 'কোনো রিপোর্ট পাওয়া যায়নি',
   'Showing': 'দেখানো হচ্ছে',
   'of': 'এর',

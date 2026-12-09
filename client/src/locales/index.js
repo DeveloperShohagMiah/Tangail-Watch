@@ -8,6 +8,7 @@ import { about } from './about.js';
 import { forms } from './forms.js';
 import { misc } from './misc.js';
 import { extra } from './extra.js';
+import { upazilas } from './upazilas.js';
 
 /**
  * Flat, keyed-by-source-string dictionary. Later modules override earlier
@@ -25,6 +26,7 @@ export const dictionaries = {
   ...about,
   ...forms,
   ...extra,
+  ...upazilas,
 };
 
 export const translationKeyCount = Object.keys(dictionaries).length;

@@ -54,7 +54,7 @@ export default function ReportDetailsPage() {
   }
 
   const coordinates = report.location?.coordinates;
-  const place = [report.unionOrWard, report.upazila, report.district].filter(Boolean).join(', ') || t('Tangail');
+  const place = [report.unionOrWard, report.upazila && t(report.upazila), report.district].filter(Boolean).join(', ') || t('Tangail');
   const statusRows = [
     { label: t('Status'), value: <StatusBadge status={report.status} /> },
     { label: t('Verified'), value: <span className="text-sm font-medium">{report.verification?.isVerified ? t('Yes') : t('Pending')}</span> },

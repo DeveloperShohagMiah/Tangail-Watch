@@ -131,7 +131,7 @@ export default function ProfilePage() {
                 <FormInput control={profileForm.control} name="name" label={t("Full name")} required />
                 <div className="grid gap-5 sm:grid-cols-2">
                   <FormInput control={profileForm.control} name="locality" label={t("Locality")} placeholder={t("Your neighbourhood")} />
-                  <FormSelect control={profileForm.control} name="upazila" label={t("Upazila")} placeholder={t("Select upazila")} options={UPZILAS.map((value) => ({ value, label: value }))} />
+                  <FormSelect control={profileForm.control} name="upazila" label={t("Upazila")} placeholder={t("Select upazila")} options={UPZILAS.map((value) => ({ value, label: t(value) }))} />
                 </div>
                 <FormInput control={profileForm.control} name="phone" label={t("Phone (optional)")} placeholder={t("Not shared publicly")} />
                 <Separator />

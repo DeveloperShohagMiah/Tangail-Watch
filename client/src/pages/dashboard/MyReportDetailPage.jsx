@@ -63,7 +63,7 @@ export default function MyReportDetailPage() {
         <h2 className="text-2xl font-bold tracking-tight">{report.title}</h2>
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4" /> {formatDate(report.createdAt)}</span>
-          <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {[report.locality, report.upazila].filter(Boolean).join(', ') || 'No location details'}</span>
+          <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {[report.locality, report.upazila && t(report.upazila)].filter(Boolean).join(', ') || t('No location details')}</span>
         </div>
       </div>
 

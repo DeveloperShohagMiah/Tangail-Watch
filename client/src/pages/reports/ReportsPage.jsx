@@ -183,7 +183,7 @@ export default function ReportsPage() {
       <div className="space-y-2">
         <label className={fieldLabel} htmlFor="upazila-filter">{t('Upazila')}</label>
         <FilterSelect id="upazila-filter" value={filters.upazila} onValueChange={(value) => update('upazila', value)}
-          options={[{ value: '', label: t('All upazilas') }, ...UPZILAS.map((upazila) => ({ value: upazila, label: upazila }))]} />
+          options={[{ value: '', label: t('All upazilas') }, ...UPZILAS.map((upazila) => ({ value: upazila, label: t(upazila) }))]} />
       </div>
 
       <div className="grid grid-cols-2 gap-3">

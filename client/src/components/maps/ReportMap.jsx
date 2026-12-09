@@ -96,7 +96,7 @@ export function ReportMap({ reports = [], className = '', height = '560px', sele
                   <span className="text-xs text-muted-foreground">{report.category ? t(report.category.name) : null}</span>
                 </div>
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="h-3 w-3 shrink-0" /> {[report.unionOrWard, report.upazila].filter(Boolean).join(', ') || t("Tangail")}
+                  <MapPin className="h-3 w-3 shrink-0" /> {[report.unionOrWard, report.upazila && t(report.upazila)].filter(Boolean).join(', ') || t("Tangail")}
                 </p>
                 <p className="text-xs text-muted-foreground">{formatDate(report.createdAt)} · {statusLabel(report.status)}</p>
                 <Link to={`/reports/${report.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">{t("View details")}<ArrowUpRight className="h-3 w-3" />

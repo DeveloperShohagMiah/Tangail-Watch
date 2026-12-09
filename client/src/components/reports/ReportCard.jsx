@@ -42,7 +42,7 @@ export function ReportCard({ report, to = (id) => `/reports/${id}`, compact = fa
           </div>
           <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{truncate(report.description, 100)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted/70 px-2 py-0.5"><MapPin className="h-3 w-3 text-primary/70" />{report.upazila || t("Tangail")}</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted/70 px-2 py-0.5"><MapPin className="h-3 w-3 text-primary/70" />{report.upazila ? t(report.upazila) : t("Tangail")}</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-muted/70 px-2 py-0.5"><CalendarDays className="h-3 w-3 text-primary/70" />{formatDate(report.createdAt)}</span>
             {photoCount > 0 && <span className="inline-flex items-center gap-1"><Camera className="h-3 w-3" />{photoCount}</span>}
           </div>
@@ -89,7 +89,7 @@ export function ReportCard({ report, to = (id) => `/reports/${id}`, compact = fa
 
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-            <MapPin className="h-3 w-3 text-primary/70" />{report.upazila || t("Tangail")}
+            <MapPin className="h-3 w-3 text-primary/70" />{report.upazila ? t(report.upazila) : t("Tangail")}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
             <CalendarDays className="h-3 w-3 text-primary/70" />{formatDate(report.createdAt)}
