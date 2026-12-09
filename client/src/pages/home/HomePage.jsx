@@ -142,11 +142,11 @@ export default function HomePage() {
                 initial="hidden"
                 animate="visible"
                 variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } }}
-                className="text-[clamp(2.75rem,6.8vw,5.75rem)] font-bold leading-[0.99] tracking-[-0.045em] text-white"
+                className="text-[clamp(2.75rem,6.8vw,5.50rem)] font-bold leading-[0.99] tracking-[-0.045em] text-white"
               >
                 <motion.span variants={wordVariants} className="block">{headline}</motion.span>
                 <motion.span variants={wordVariants} className="block">
-                  <span className="text-[#5ce65c]">{improveAccent}</span>{' '}
+                  <span className="text-primary">{improveAccent}</span>{' '}
                   <span>{improveRest.join(' ')}</span>
                 </motion.span>
               </motion.h1>
@@ -156,7 +156,7 @@ export default function HomePage() {
               </p>
 
               <div className="mt-9 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
-                <Button asChild className="group h-14 rounded-full bg-[#39d353] pl-7 pr-2 text-[15px] font-semibold text-[#04231a] shadow-[0_20px_45px_-15px_rgba(57,211,83,0.65)] hover:bg-[#4ce664]">
+                <Button asChild className="group h-14 rounded-full bg-primary pl-7 pr-2 text-[15px] font-semibold text-white shadow-[0_20px_45px_-15px_rgba(57,211,83,0.65)] hover:bg-primary/90">
                   <Link to="/report-issue">
                     {t('Report an issue')}
                     <span className="ml-4 grid h-10 w-10 place-items-center rounded-full bg-[#052a1b] text-white transition-transform duration-500 group-hover:translate-x-1 motion-reduce:transition-none">
