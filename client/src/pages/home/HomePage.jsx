@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import {
@@ -29,7 +30,7 @@ const getGallery = () => [
 // Soft green light trails echo the curves in the hero artwork.
 function HeroGlow() {
   return (
-    <svg className="pointer-events-none absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <svg className="hero-trail-pulse pointer-events-none absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="hero-trail" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#49f26a" stopOpacity="0" />
@@ -92,7 +93,17 @@ export default function HomePage() {
   const gallery = getGallery();
   const headline = t('See it. Report it.');
   const improveLine = t('Improve Tangail.');
-  const [improveAccent, ...improveRest] = improveLine.split(' ');
+  const districtName = t('Tangail');
+  const improveSegments = improveLine.split(' ').reduce((segments, word) => {
+    if (word.startsWith(districtName)) {
+      segments.push({ text: word, accent: true });
+      return segments;
+    }
+    const previous = segments[segments.length - 1];
+    if (previous && !previous.accent) previous.text = `${previous.text} ${word}`;
+    else segments.push({ text: word, accent: false });
+    return segments;
+  }, []);
   const reduceMotion = useReducedMotion();
   const wordVariants = getWordVariants(reduceMotion);
   const { scrollY } = useScroll();
@@ -124,11 +135,13 @@ export default function HomePage() {
             alt=""
             aria-hidden="true"
             onError={(event) => { event.currentTarget.src = '/images/tangail-landscape.jpg'; }}
-            className="h-[115%] w-full object-cover object-center"
+            className="hero-drift h-[115%] w-full object-cover object-center"
           />
         </motion.div>
         <div className="pointer-events-none absolute inset-0 -z-20 bg-gradient-to-r from-[#041b14]/92 via-[#06281e]/60 to-[#06281e]/10" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-1/2 bg-gradient-to-t from-[#03150f] via-[#03150f]/70 to-transparent" />
+        <div aria-hidden="true" className="hero-glow-orb pointer-events-none absolute -left-24 top-1/4 -z-10 h-96 w-96 rounded-full bg-primary/15 blur-3xl" />
+        <div aria-hidden="true" className="hero-glow-orb pointer-events-none absolute -right-20 bottom-4 -z-10 h-[28rem] w-[28rem] rounded-full bg-emerald-400/10 blur-3xl" style={{ animationDelay: '-6s' }} />
         <HeroGlow />
 
         <div className="container-page relative z-10 flex flex-1 flex-col py-10 lg:py-30">
@@ -142,12 +155,23 @@ export default function HomePage() {
                 initial="hidden"
                 animate="visible"
                 variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } }}
-                className="text-[2.25rem] font-bold leading-[1.05] tracking-[-0.045em] text-white sm:text-[clamp(2.75rem,6.8vw,5.50rem)] sm:leading-[0.99]"
+                className="text-balance text-[clamp(1.95rem,8.4vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.045em] text-white sm:text-[clamp(2.6rem,5.2vw,3.6rem)] sm:leading-[1.02] lg:text-[clamp(2.75rem,3.7vw,4.25rem)] lg:leading-[0.99]"
               >
-                <motion.span variants={wordVariants} className="block">{headline}</motion.span>
-                <motion.span variants={wordVariants} className="block">
-                  <span className="block text-primary sm:inline">{improveAccent}</span>{' '}
-                  <span className="block sm:inline">{improveRest.join(' ')}</span>
+                <motion.span variants={wordVariants} className="block text-balance">{headline}</motion.span>
+                <motion.span variants={wordVariants} className="block text-balance">
+                  {improveSegments.map((segment, index) => (
+                    <Fragment key={`${segment.text}-${index}`}>
+                      {segment.accent ? (
+                        <span className="relative isolate inline-block px-[0.14em] leading-none">
+                          <span aria-hidden="true" className="absolute -inset-x-[0.04em] -inset-y-[0.06em] -rotate-[1.5deg] rounded-[0.06em] bg-primary shadow-[0_24px_55px_-22px_rgba(57,211,83,0.85)]" />
+                          <span className="relative text-white">{segment.text}</span>
+                        </span>
+                      ) : (
+                        <span>{segment.text}</span>
+                      )}
+                      {index < improveSegments.length - 1 ? ' ' : null}
+                    </Fragment>
+                  ))}
                 </motion.span>
               </motion.h1>
 

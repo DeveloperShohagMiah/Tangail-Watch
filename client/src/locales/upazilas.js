@@ -15,5 +15,5 @@ export const upazilas = {
   Madhupur: 'মধুপুর',
   Mirzapur: 'মির্জাপুর',
   Nagarpur: 'নাগরপুর',
-  Sakhipur: 'সাখীপুর',
+  Sakhipur: 'সখিপুর',
 };
