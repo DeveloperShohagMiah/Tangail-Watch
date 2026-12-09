@@ -1,4 +1,4 @@
-import { Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
   LayoutDashboard,
@@ -246,6 +246,7 @@ function DashboardHeader({ variant }) {
 
 function DashboardContent({ variant }) {
   const location = useLocation();
+  const outlet = useOutlet();
   const { state } = useSidebar();
   return (
     <SidebarInset className={cn('min-w-0 transition-[padding] duration-200', state === 'expanded' && 'md:pl-[var(--sidebar-width)]')}>
@@ -253,7 +254,7 @@ function DashboardContent({ variant }) {
       <div data-page-content className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
         <AnimatePresence mode="wait" initial={false}>
           <PageTransition key={location.pathname}>
-            <Outlet />
+            {outlet}
           </PageTransition>
         </AnimatePresence>
       </div>

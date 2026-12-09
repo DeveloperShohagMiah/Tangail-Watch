@@ -2,6 +2,7 @@
   "name": "tangail-watch",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Tangail Watch — a community-powered civic reporting platform",
   "workspaces": [
     "server",

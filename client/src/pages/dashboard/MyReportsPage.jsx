@@ -90,7 +90,9 @@ export default function MyReportsPage() {
                   <TableRow key={report.id}>
                     <TableCell className="max-w-md">
                       <Link to={`/dashboard/my-reports/${report.id}`} className="line-clamp-2 font-medium hover:text-primary">{report.title}</Link>
-                      {report.visibility === 'private' && <span className="mt-1 block text-xs text-muted-foreground">{t("Private / draft")}</span>}
+                      {(report.isDraft || report.visibility === 'private') && (
+                        <span className="mt-1 block text-xs text-muted-foreground">{t(report.isDraft ? 'Draft' : 'Private / draft')}</span>
+                      )}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{report.category ? t(report.category.name) : '—'}</TableCell>
                     <TableCell><StatusBadge status={report.status} /></TableCell>

@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import mongoSanitize from 'express-mongo-sanitize';
 import morgan from 'morgan';
 import { config } from './config/env.js';
+import { db } from './config/db.js';
 import { apiLimiter } from './middlewares/rateLimiter.js';
 import { notFoundHandler, errorHandler } from './middlewares/error.js';
 import { sendSuccess } from './utils/apiResponse.js';
@@ -39,7 +40,15 @@ app.use(cookieParser());
 app.use(mongoSanitize({ replaceWith: '_' }));
 if (!config.isProduction) app.use(morgan('dev'));
 
-app.get('/api/health', (_req, res) => sendSuccess(res, { status: 'ok', env: config.env }, 'API is running'));
+const health = (_req, res) => sendSuccess(res, {
+  status: 'ok',
+  env: config.env,
+  database: db.readyState === 1 ? 'connected' : 'disconnected',
+}, 'API is running');
+
+// Local/dev root check plus the /api/health endpoint used to verify deployments.
+app.get('', health);
+app.get('/api/health', health);
 
 app.use('/api', apiLimiter);
 app.use('/api/auth', authRoutes);

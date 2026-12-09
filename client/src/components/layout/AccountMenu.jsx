@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { LogOut, Settings, ShieldCheck, UserRound, ChevronDown } from 'lucide-react';
+import { LayoutDashboard, LogOut, Settings, ShieldCheck, UserRound, ChevronDown } from 'lucide-react';
 import { toast } from '@/lib/toast.jsx';
 import {
   DropdownMenu,
@@ -53,8 +53,8 @@ export default function AccountMenu({ compact = false }) {
           type="button"
           aria-label={t('Account menu')}
           className={cn(
-            'inline-flex items-center rounded-full border border-border bg-card/70 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            compact ? 'h-9 w-9 justify-center p-0.5' : 'gap-2 p-1 pr-2.5',
+            'inline-flex items-center rounded-full border-2 border-primary cursor-pointer justify-center bg-card/70 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+
           )}
         >
           <Avatar className="h-7 w-7">
@@ -63,12 +63,7 @@ export default function AccountMenu({ compact = false }) {
               {getInitials(user?.name)}
             </AvatarFallback>
           </Avatar>
-          {!compact && (
-            <>
-              <span className="hidden max-w-36 truncate font-medium xl:inline" title={user?.name}>{user?.name}</span>
-              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
-            </>
-          )}
+
         </button>
       </DropdownMenuTrigger>
 
@@ -89,6 +84,7 @@ export default function AccountMenu({ compact = false }) {
         <div className="my-1 border-t border-border" />
 
         <div className="space-y-0.5">
+          <MenuAction icon={LayoutDashboard} label={t('Dashboard')} onClick={() => navigate('/dashboard')} />
           <MenuAction icon={UserRound} label={t('Profile')} onClick={() => navigate('/dashboard/profile')} />
           <MenuAction icon={Settings} label={t('Settings')} onClick={() => navigate('/dashboard/settings')} />
           {isStaff && <MenuAction icon={ShieldCheck} label={t('Admin panel')} onClick={() => navigate('/admin')} />}

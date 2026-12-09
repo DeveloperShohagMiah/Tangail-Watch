@@ -13,10 +13,10 @@ import { EmptyState, ReportCardSkeleton } from '@/components/common/StateViews.j
 import { ReportMap } from '@/components/maps/ReportMap.jsx';
 import { Reveal, Stagger, StaggerItem } from '@/components/common/Reveal.jsx';
 import { HowItWorks } from '@/components/home/HowItWorks.jsx';
+import { CategoriesSection } from '@/components/home/CategoriesSection.jsx';
 import { useGetPublicStatsQuery } from '@/features/dashboard/dashboardApi.js';
-import { useGetCategoriesQuery } from '@/features/categories/categoriesApi.js';
 import { useGetReportsQuery } from '@/features/reports/reportsApi.js';
-import { CategoryIcon, cn, errorMessage } from '@/lib/utils.js';
+import { cn, errorMessage } from '@/lib/utils.js';
 
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { t } from '@/utils/localization.js';
@@ -92,11 +92,9 @@ export default function HomePage() {
     data: statsData, isLoading: statsLoading, isError: statsError,
     error: statsErrorData, refetch: refetchStats,
   } = useGetPublicStatsQuery();
-  const { data: categoriesData, isLoading: categoriesLoading } = useGetCategoriesQuery();
   const { data: reportsData, isLoading: reportsLoading } = useGetReportsQuery({ limit: 6, sort: '-createdAt' });
 
   const stats = statsData?.data || {};
-  const categories = (categoriesData?.data || []).filter((category) => !category.parentCategory).slice(0, 6);
   const reports = (reportsData?.data || []).slice(0, 6);
 
   const statCards = [
@@ -214,10 +212,10 @@ export default function HomePage() {
         </div>
 
         {/* Stats live inside the hero as a glass bar */}
-        <div id="impact" className="container-page relative z-10 pb-8">
-          <dl className="glass-dark grid grid-cols-2 overflow-hidden rounded-3xl border border-white/10 sm:grid-cols-4">
+        <div id="impact" className="min-w-5xl max-w-7xl mx-auto relative z-10 pb-8">
+          <dl className="glass-dark grid grid-cols-2 overflow-hidden rounded-xl border border-border/10 sm:grid-cols-4">
             {statCards.map((stat) => (
-              <div key={stat.label} className="border-white/10 p-6 even:border-l sm:border-l sm:first:border-l-0 [&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-t-0">
+              <div key={stat.label} className="border-border/10 p-6 even:border-l sm:border-l sm:first:border-l-0 [&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-t-0">
                 <dt className="flex items-center gap-2 text-xs font-medium text-white/60">
                   <stat.icon className="h-4 w-4 text-emerald-300" aria-hidden /> {stat.label}
                 </dt>
@@ -225,7 +223,7 @@ export default function HomePage() {
                   {statsLoading || statsError ? (
                     <Skeleton className="h-10 w-16 bg-white/10" />
                   ) : (
-                    <span className="text-4xl font-light tabular-nums tracking-tight text-white sm:text-5xl">{formatNumber(stat.value ?? 0)}</span>
+                    <span className="text-4xl font-medium tabular-nums tracking-tight text-white sm:text-5xl">{formatNumber(stat.value ?? 0)}</span>
                   )}
                 </dd>
               </div>
@@ -248,46 +246,7 @@ export default function HomePage() {
       )}
 
       {/* ------------------------------- Categories ------------------------------- */}
-      <section className="container-page py-28 lg:py-40">
-        <SectionHeader
-          title={<>{t('Every issue has a')} {t('place')}</>}
-          description={t('Choose the category that best fits your issue so the right people can find it.')}
-          action={<Button asChild variant="outline" className="rounded-full"><Link to="/report-issue">{t('See all categories')}<ArrowRight /></Link></Button>}
-        />
-        {/* Bento: the first and last tiles are wide; the first is dark for contrast */}
-        <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categoriesLoading
-            ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className={cn('h-60 rounded-3xl', (i === 0 || i === 5) && 'lg:col-span-2')} />)
-            : categories.map((category, index) => {
-              const wide = index === 0 || index === 5;
-              const dark = index === 0;
-              return (
-                <Link
-                  key={category.id}
-                  to={`/reports?category=${category.id}`}
-                  className={cn(
-                    'group focus-ring relative flex min-h-60 flex-col justify-between gap-10 overflow-hidden rounded-3xl border p-7 transition-colors duration-500 motion-reduce:transition-none',
-                    wide && 'lg:col-span-2',
-                    dark ? 'border-white/10 bg-deep text-white' : 'border-border/60 bg-card hover:border-primary/40 hover:bg-primary/[0.03]',
-                  )}
-                >
-                  <div className="flex items-start justify-between">
-                    <span className={cn('grid h-12 w-12 place-items-center rounded-2xl', dark ? 'bg-white/10 text-emerald-300' : 'bg-primary/10 text-primary')}>
-                      <CategoryIcon name={category.icon} className="h-5 w-5" />
-                    </span>
-                    <span className={cn('grid h-10 w-10 place-items-center rounded-full border transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none', dark ? 'border-white/20 text-white' : 'border-border text-muted-foreground group-hover:text-primary')}>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                  <div>
-                    <p className="text-xl font-semibold leading-tight tracking-tight">{t(category.name)}</p>
-                    <p className={cn('mt-2 line-clamp-2 max-w-sm text-sm leading-relaxed', dark ? 'text-white/65' : 'text-muted-foreground')}>{t(category.description || 'View reports in this category')}</p>
-                  </div>
-                </Link>
-              );
-            })}
-        </div>
-      </section>
+      <CategoriesSection />
 
       {/* ----------------------------- Recent reports ----------------------------- */}
       <section className="border-y border-border/60 bg-muted/40 py-28 lg:py-40">

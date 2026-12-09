@@ -46,6 +46,7 @@ export const common = {
   Loading: 'লোড হচ্ছে',
   Saving: 'সংরক্ষণ করা হচ্ছে',
   'Submitting…': 'জমা দেওয়া হচ্ছে…',
+  Draft: 'খসড়া',
   'Previous': 'আগের',
   Next: 'পরবর্তী',
   Page: 'পৃষ্ঠা',

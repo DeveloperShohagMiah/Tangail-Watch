@@ -27,9 +27,10 @@ const moderationNoteSchema = new mongoose.Schema(
 
 const reportSchema = new mongoose.Schema(
   {
-    title: { type: String, required: true, trim: true, minlength: 8, maxlength: 160 },
-    description: { type: String, required: true, trim: true, minlength: 20, maxlength: 8000 },
-    category: { type: ObjectId, ref: 'Category', required: true, index: true },
+    // Drafts may be incomplete; completeness is enforced by Zod on submission.
+    title: { type: String, trim: true, maxlength: 160, default: '' },
+    description: { type: String, trim: true, maxlength: 8000, default: '' },
+    category: { type: ObjectId, ref: 'Category', default: null, index: true },
     subcategory: { type: ObjectId, ref: 'Category', default: null },
     images: [
       {
@@ -46,7 +47,7 @@ const reportSchema = new mongoose.Schema(
     upazila: { type: String, default: '', trim: true, maxlength: 120, index: true },
     unionOrWard: { type: String, default: '', trim: true, maxlength: 160 },
     locality: { type: String, default: '', trim: true, maxlength: 200 },
-    dateObserved: { type: Date, required: true, index: true },
+    dateObserved: { type: Date, default: Date.now, index: true },
     priority: { type: String, enum: PRIORITIES, default: 'medium', index: true },
     status: { type: String, enum: STATUSES, default: 'submitted', index: true },
     isApproved: { type: Boolean, default: false, index: true },
@@ -145,6 +146,7 @@ reportSchema.methods.toOwnerJSON = function toOwnerJSON() {
   base.location.approximate = false;
   base.isSensitive = Boolean(this.isSensitive);
   base.isApproved = Boolean(this.isApproved);
+  base.isDraft = Boolean(this.isDraft);
   base.visibility = this.visibility;
   base.isArchived = this.isArchived;
   base.statusHistory = (this.statusHistory || []).map((entry) => ({

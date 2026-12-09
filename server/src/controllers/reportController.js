@@ -7,6 +7,7 @@ import { isCloudinaryConfigured, uploadImageBuffer, deleteImage } from '../confi
 import { publicFilter, runReportQuery, pushStatusHistory } from '../services/reportService.js';
 import { notifyUser } from '../services/notificationService.js';
 import { STAFF_ROLES } from '../utils/roles.js';
+import { createReportSchema } from '../validators/schemas.js';
 
 const findReportOrThrow = async (id) => {
   const report = await Report.findById(id)
@@ -14,6 +15,20 @@ const findReportOrThrow = async (id) => {
     .populate('subcategory', 'name slug');
   if (!report) throw ApiError.notFound('Report not found');
   return report;
+};
+
+const uploadReportImages = async (files = []) => {
+  const images = [];
+  try {
+    for (const file of files) {
+      const uploaded = await uploadImageBuffer(file.buffer);
+      images.push({ url: uploaded.url, publicId: uploaded.publicId });
+    }
+  } catch {
+    await Promise.all(images.map((image) => deleteImage(image.publicId)));
+    throw new ApiError(502, 'Image upload failed. Please try again.');
+  }
+  return images;
 };
 
 export const createReport = asyncHandler(async (req, res) => {
@@ -71,7 +86,7 @@ export const createReport = asyncHandler(async (req, res) => {
       type: 'Point',
       coordinates: [Number(longitude) || 0, Number(latitude) || 0],
     },
-    dateObserved: new Date(dateObserved),
+    dateObserved: dateObserved ? new Date(dateObserved) : new Date(),
     priority: priority || 'medium',
     visibility: draft ? 'private' : visibility || 'public',
     isSensitive: Boolean(isSensitive),
@@ -220,6 +235,116 @@ export const updateReport = asyncHandler(async (req, res) => {
   await report.save();
 
   sendSuccess(res, { report: isStaff ? report.toAdminJSON() : report.toOwnerJSON() }, 'Report updated');
+});
+
+/** Save partial changes to an existing draft (no completeness validation). */
+export const updateDraft = asyncHandler(async (req, res) => {
+  const report = await findReportOrThrow(req.params.id);
+  const isOwner = report.submittedBy.toString() === req.user._id.toString();
+  if (!isOwner && !STAFF_ROLES.includes(req.user.role)) throw ApiError.forbidden('You cannot edit this draft');
+  if (!report.isDraft) throw ApiError.badRequest('Only drafts can be updated here');
+
+  const images = await uploadReportImages(req.files);
+  const body = req.body || {};
+  const editable = [
+    'title', 'description', 'category', 'subcategory', 'district', 'upazila',
+    'unionOrWard', 'locality', 'priority', 'visibility', 'isSensitive',
+  ];
+  editable.forEach((key) => {
+    if (body[key] !== undefined) report[key] = body[key];
+  });
+  if (body.dateObserved) report.dateObserved = new Date(body.dateObserved);
+  if (body.latitude !== undefined && body.longitude !== undefined) {
+    report.location = {
+      type: 'Point',
+      coordinates: [Number(body.longitude) || 0, Number(body.latitude) || 0],
+    };
+  }
+  if (images.length) report.images = [...(report.images || []), ...images];
+  await report.save();
+
+  sendSuccess(res, { report: report.toOwnerJSON() }, 'Draft updated');
+});
+
+/** Turn a saved draft into a real report that enters moderation. */
+export const submitDraft = asyncHandler(async (req, res) => {
+  const report = await findReportOrThrow(req.params.id);
+  const isOwner = report.submittedBy.toString() === req.user._id.toString();
+  if (!isOwner && !STAFF_ROLES.includes(req.user.role)) throw ApiError.forbidden('You cannot submit this report');
+  if (!report.isDraft) throw ApiError.badRequest('This report is not a draft');
+
+  const body = req.body || {};
+  const idOf = (value) => (value ? (value._id ? value._id.toString() : value.toString()) : '');
+  const coords = report.location?.coordinates || [];
+  const payload = {
+    title: body.title ?? report.title ?? '',
+    description: body.description ?? report.description ?? '',
+    category: body.category ?? idOf(report.category),
+    subcategory: body.subcategory ?? idOf(report.subcategory),
+    district: body.district ?? report.district ?? 'Tangail',
+    upazila: body.upazila ?? report.upazila ?? '',
+    unionOrWard: body.unionOrWard ?? report.unionOrWard ?? '',
+    locality: body.locality ?? report.locality ?? '',
+    latitude: body.latitude !== undefined ? body.latitude : coords[1] || undefined,
+    longitude: body.longitude !== undefined ? body.longitude : coords[0] || undefined,
+    dateObserved: body.dateObserved ?? report.dateObserved,
+    priority: body.priority ?? report.priority ?? 'medium',
+    visibility: body.visibility ?? 'public',
+    isSensitive: body.isSensitive !== undefined ? body.isSensitive : Boolean(report.isSensitive),
+    additionalInfo: body.additionalInfo ?? '',
+    draft: false,
+  };
+
+  const parsed = createReportSchema.safeParse(payload);
+  if (!parsed.success) {
+    const details = parsed.error.issues.map((issue) => ({
+      field: issue.path.join('.'),
+      message: issue.message,
+    }));
+    throw new ApiError(400, 'Draft is incomplete', details);
+  }
+
+  const images = await uploadReportImages(req.files);
+  const data = parsed.data;
+  report.title = data.title;
+  report.description = [data.description, data.additionalInfo ? `\n\nAdditional information: ${data.additionalInfo}` : ''].join('');
+  report.category = data.category;
+  report.subcategory = data.subcategory || null;
+  report.district = data.district;
+  report.upazila = data.upazila;
+  report.unionOrWard = data.unionOrWard;
+  report.locality = data.locality;
+  report.location = {
+    type: 'Point',
+    coordinates: [Number(data.longitude) || 0, Number(data.latitude) || 0],
+  };
+  report.dateObserved = data.dateObserved;
+  report.priority = data.priority;
+  report.visibility = data.visibility;
+  report.isSensitive = data.isSensitive;
+  report.isDraft = false;
+  report.status = 'submitted';
+  report.isApproved = false;
+  report.approvedBy = null;
+  report.approvedAt = null;
+  if (images.length) report.images = [...(report.images || []), ...images];
+  pushStatusHistory(report, {
+    from: 'submitted',
+    to: 'submitted',
+    changedBy: req.user._id,
+    message: 'Report submitted and awaiting moderation.',
+  });
+  await report.save();
+
+  await notifyUser({
+    recipient: req.user._id,
+    title: 'Report submitted',
+    message: `We received "${report.title}". It will be visible publicly after moderator approval.`,
+    type: 'report_update',
+    relatedReport: report._id,
+  });
+
+  sendSuccess(res, { report: report.toOwnerJSON() }, 'Report submitted for review');
 });
 
 export const deleteReport = asyncHandler(async (req, res) => {

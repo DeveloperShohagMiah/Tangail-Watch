@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { toast } from '@/lib/toast.jsx';
 import { Send, Save, Info, AlertTriangle, MapPin, ChevronRight, ShieldCheck, Check } from 'lucide-react';
@@ -14,7 +14,12 @@ import { FormCheckbox } from '@/components/forms/FormCheckbox.jsx';
 import { FormDatePicker } from '@/components/forms/FormDatePicker.jsx';
 import { FormImageUpload } from '@/components/forms/FormImageUpload.jsx';
 import { LocationPicker } from '@/components/maps/LocationPicker.jsx';
-import { useCreateReportMutation } from '@/features/reports/reportsApi.js';
+import {
+  useCreateReportMutation,
+  useGetReportQuery,
+  useUpdateDraftMutation,
+  useSubmitDraftMutation,
+} from '@/features/reports/reportsApi.js';
 import { useGetCategoriesQuery } from '@/features/categories/categoriesApi.js';
 import { createReportSchema } from '@/lib/schemas.js';
 import { useZodResolver } from '@/hooks/useZodResolver.js';
@@ -62,7 +67,13 @@ function Section({ id, number, title, description, children }) {
 export default function ReportIssuePage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const [createReport, { isLoading }] = useCreateReportMutation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const draftId = searchParams.get('draft');
+  const [createReport, { isLoading: isCreating }] = useCreateReportMutation();
+  const [updateDraft, { isLoading: isUpdatingDraft }] = useUpdateDraftMutation();
+  const [submitDraft, { isLoading: isSubmittingDraft }] = useSubmitDraftMutation();
+  const { data: draftData } = useGetReportQuery(draftId, { skip: !draftId });
+  const isLoading = isCreating || isUpdatingDraft || isSubmittingDraft;
   const { data: categoriesData, isLoading: categoriesLoading } = useGetCategoriesQuery();
   const [draftRestored, setDraftRestored] = React.useState(false);
   const categories = React.useMemo(
@@ -81,6 +92,7 @@ export default function ReportIssuePage() {
   ]);
 
   React.useEffect(() => {
+    if (draftId) return;
     try {
       const saved = localStorage.getItem(DRAFT_KEY);
       if (saved) {
@@ -96,7 +108,34 @@ export default function ReportIssuePage() {
     } catch {
       localStorage.removeItem(DRAFT_KEY);
     }
-  }, [reset]);
+  }, [reset, draftId]);
+
+  // Continue editing a draft saved on the server (?draft=<id>).
+  React.useEffect(() => {
+    const report = draftData?.data?.report;
+    if (!draftId || !report?.isDraft) return;
+    const coords = report.location?.coordinates || [];
+    const hasPoint = Boolean(coords[0] || coords[1]);
+    reset({
+      ...emptyValues,
+      title: report.title || '',
+      description: (report.description || '').split('\n\nAdditional information:')[0],
+      category: report.category?.id || '',
+      subcategory: report.subcategory?.id || '',
+      district: report.district || 'Tangail',
+      upazila: report.upazila || '',
+      unionOrWard: report.unionOrWard || '',
+      locality: report.locality || '',
+      latitude: hasPoint ? coords[1] : null,
+      longitude: hasPoint ? coords[0] : null,
+      dateObserved: report.dateObserved ? new Date(report.dateObserved) : new Date(),
+      priority: report.priority || 'medium',
+      visibility: report.visibility === 'private' ? 'public' : report.visibility || 'public',
+      isSensitive: Boolean(report.isSensitive),
+      additionalInfo: '',
+      images: [],
+    });
+  }, [draftId, draftData, reset]);
 
   const selectedCategory = React.useMemo(() => categories.find((c) => c.id === categoryId), [categories, categoryId]);
   const subcategories = React.useMemo(
@@ -114,13 +153,20 @@ export default function ReportIssuePage() {
     { id: 'privacy', label: t('Visibility & privacy'), done: false },
   ];
 
-  const saveDraft = () => {
+  const saveDraft = async () => {
+    const { images: _images, ...values } = getValues();
+    const payload = { ...values, draft: true, visibility: 'private' };
+    const formData = buildFormData(payload);
     try {
-      const { images: _images, ...values } = getValues();
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...values, dateObserved: values.dateObserved?.toISOString?.() || values.dateObserved }));
-      toast.success(t('Draft saved on this device'));
-    } catch {
-      toast.error(t('Could not save the draft on this device'));
+      const result = draftId
+        ? await updateDraft({ id: draftId, formData }).unwrap()
+        : await createReport(formData).unwrap();
+      localStorage.removeItem(DRAFT_KEY);
+      setDraftRestored(false);
+      if (!draftId) setSearchParams({ draft: result.data.report.id }, { replace: true });
+      toast.success(t('Draft saved'));
+    } catch (error) {
+      toast.error(errorMessage(error));
     }
   };
 
@@ -131,15 +177,15 @@ export default function ReportIssuePage() {
     toast.success(t('Draft discarded'));
   };
 
-  const submit = async (values, asDraft = false) => {
-    const payload = { ...values, draft: asDraft };
-    if (asDraft) payload.visibility = 'private';
-    const formData = buildFormData(payload);
+  const submit = async (values) => {
+    const formData = buildFormData(values);
     try {
-      const result = await createReport(formData).unwrap();
+      const result = draftId
+        ? await submitDraft({ id: draftId, payload: formData }).unwrap()
+        : await createReport(formData).unwrap();
       localStorage.removeItem(DRAFT_KEY);
-      toast.success(asDraft ? t('Draft saved') : t('Report submitted for moderation'));
-      navigate(asDraft ? '/dashboard/my-reports' : `/dashboard/my-reports/${result.data.report.id}`);
+      toast.success(t('Report submitted for moderation'));
+      navigate(`/dashboard/my-reports/${result.data.report.id}`);
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -200,8 +246,16 @@ export default function ReportIssuePage() {
             </Alert>
           )}
 
+          {draftId && draftData?.data?.report?.isDraft && (
+            <Alert variant="info" className="mb-6">
+              <Save className="h-4 w-4" />
+              <AlertTitle>{t('Editing a saved draft')}</AlertTitle>
+              <AlertDescription>{t('Changes are saved to your draft. Submit it when it is ready for moderation.')}</AlertDescription>
+            </Alert>
+          )}
+
           <Form {...form}>
-            <form onSubmit={form.handleSubmit((values) => submit(values, false))} className="space-y-6" noValidate>
+            <form onSubmit={form.handleSubmit((values) => submit(values))} className="space-y-6" noValidate>
               <Section id="about" number="1" title={t('About the issue')} description={t('A clear title and description help moderators understand the problem.')}>
                 <FormInput control={form.control} name="title" label={t('Report title')} placeholder={t('e.g. Deep pothole near the bus stand')} description={t('Keep it short and specific.')} required />
                 <FormTextarea
@@ -315,27 +369,38 @@ export default function ReportIssuePage() {
               </Section>
 
               {/* Sticky action bar */}
-              <div className="sticky bottom-4 z-30 flex flex-col gap-3 rounded-xl border border-border bg-background/90 p-4 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-muted-foreground" aria-live="polite">
-                  {completed === required.length ? t('Ready to submit') : `${t('Required fields')}: ${completed}/${required.length}`}
-                </p>
-                <div className="grid w-full grid-cols-2 gap-2.5 sm:w-[23rem]">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={saveDraft}
-                    disabled={isLoading}
-                    className="h-12 w-full rounded-xl px-3 text-sm font-bold"
-                  >
-                    <Save className="h-4 w-4 shrink-0" />{t('Save draft')}
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={isLoading}
-                    className="h-12 w-full rounded-xl px-3 text-sm font-bold"
-                  >
-                    <Send className="h-4 w-4 shrink-0" />{isLoading ? t('Submitting…') : t('Submit report')}
-                  </Button>
+              <div className=" bottom-4 z-30 rounded-xl border border-border bg-background/90 p-4 shadow-lg backdrop-blur">
+                <div className="mb-3 rounded-lg border border-amber-400 bg-amber-200 px-4 py-3 text-black">
+                  <div className="flex gap-2 items-center">
+                    <Info size={14} className='text-amber-600' />
+                    <p className="text-sm font-bold">{t('Moderation notice')}</p>
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed">
+                    {t('Your report will not be published immediately. Before publication, a moderator will review and approve it.')}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-muted-foreground" aria-live="polite">
+                    {completed === required.length ? t('Ready to submit') : `${t('Required fields')}: ${completed}/${required.length}`}
+                  </p>
+                  <div className="grid w-full grid-cols-2 gap-2.5 sm:w-[23rem]">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={saveDraft}
+                      disabled={isLoading}
+                      className="h-12 w-full rounded-xl px-3 text-sm font-bold"
+                    >
+                      <Save className="h-4 w-4 shrink-0" />{t('Save draft')}
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={isLoading}
+                      className="h-12 w-full rounded-xl px-3 text-sm font-bold"
+                    >
+                      <Send className="h-4 w-4 shrink-0" />{isLoading ? t('Submitting…') : t('Submit report')}
+                    </Button>
+                  </div>
                 </div>
               </div>
             </form>

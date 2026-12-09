@@ -207,6 +207,84 @@ Open <http://localhost:5173>.
 
 ---
 
+## Deploying to Vercel
+
+The repository is configured as a **single Vercel project**: Vite builds the frontend into `client/dist`, and the Express API runs as one Node.js serverless function (`api/index.js`) that handles every `/api/*` request. Both share one domain, so the browser uses a relative `/api` URL — no CORS or cross-site cookie issues, and no `VITE_API_URL` required.
+
+### 1. Import the project
+
+Push to GitHub/GitLab/Bitbucket and import at <https://vercel.com/new>. Keep the **Root Directory** at the repository root. All build settings come from `vercel.json`:
+
+| Setting | Value |
+| --- | --- |
+| Framework preset | Vite |
+| Build command | `npm run build` |
+| Output directory | `client/dist` |
+| Install command | `npm install` |
+
+Alternatively, from this directory: `npm i -g vercel && vercel && vercel --prod`.
+
+### 2. Environment variables
+
+Add these under **Project Settings → Environment Variables** (Production, and Preview if previews should use a separate database):
+
+| Variable | Production value |
+| --- | --- |
+| `MONGODB_URI` | MongoDB Atlas connection string. **Required.** |
+| `JWT_SECRET` | Long random secret. **Required.** |
+| `CLIENT_URL` | The deployed domain, e.g. `https://tangail-watch.vercel.app`. **Required** (CORS allow-list); several origins may be comma-separated. |
+| `EMAIL_FROM` | Sender address. **Required** by config even if SMTP is unused. |
+| `JWT_EXPIRES_IN` | Optional, default `7d`. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Optional; uploads return 503 without them. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `PASSWORD_RESET_TTL_MINUTES` | Optional; password reset returns 503 without them. |
+
+`NODE_ENV=production` is set by Vercel for production deployments; it enables `Secure; SameSite=None` auth cookies. Leave `VITE_API_URL` **unset** — the built frontend calls `/api` on its own domain. Set it only when the API is hosted separately.
+
+> Preview deployments inherit Production values unless overridden. Point Preview's `MONGODB_URI` at a staging database so test data never lands in production.
+
+### 3. Deploy and verify
+
+Deploy with `vercel --prod` or by pushing to the connected branch, then check:
+
+- `https://<your-domain>/api/health` returns `{ "success": true, ... }`.
+- `https://<your-domain>/` loads, and client-side routes such as `/reports` and `/map` work on refresh (SPA fallback in `vercel.json`).
+
+### 4. Seed the database and create the first administrator
+
+These are one-time **local** commands; Vercel does not run them. Use the same values as production:
+
+```powershell
+# Windows PowerShell
+$env:MONGODB_URI = "mongodb+srv://..."
+$env:JWT_SECRET = "..."
+$env:CLIENT_URL = "https://your-domain.vercel.app"
+$env:EMAIL_FROM = "Tangail Watch <no-reply@example.com>"
+npm run seed
+npm run create:admin
+```
+
+```bash
+# macOS / Linux
+export MONGODB_URI="mongodb+srv://..." JWT_SECRET="..." CLIENT_URL="https://your-domain.vercel.app" EMAIL_FROM="Tangail Watch <no-reply@example.com>"
+npm run seed && npm run create:admin
+```
+
+Alternatively, place those values in `server/.env` locally (git-ignored) and run the scripts normally.
+
+### 5. Hosting the API elsewhere (optional)
+
+If the Express API lives on another platform, set `VITE_API_URL=https://your-api-origin` in the Vercel project and `CLIENT_URL=https://your-frontend-domain` on the API, then remove the `/api/:path*` rewrite from `vercel.json`. The browser will call the external origin directly.
+
+### Vercel-specific notes
+
+- **Upload size:** functions accept request bodies up to 4.5 MB by default; several large photos can trigger `413 FUNCTION_PAYLOAD_TOO_LARGE`. Compress photos, upload directly to Cloudinary, or enable the 20 MiB beta (`VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`, Performance memory, Pro plan).
+- **Live notifications:** the SSE stream at `/api/notifications/stream` can stay open up to 300 s, but the in-process pub/sub is scoped to one function instance, so events from other instances can be missed. RTK Query refetching is the fallback; guaranteed real-time delivery needs Redis pub/sub and a long-running service.
+- **Rate limiting:** `express-rate-limit` keeps counters in memory per instance, not globally.
+- **Database connections:** `api/index.js` caches the Mongoose connection per warm instance (pool size 10) to avoid connection storms.
+- **Region:** functions run in `iad1` by default; on Pro, choose a region closer to Bangladesh if latency matters.
+
+---
+
 ## API overview
 
 All endpoints are prefixed with `/api`. Successful responses use `{ success, message, data, meta? }`; errors use `{ success: false, message, details? }`.

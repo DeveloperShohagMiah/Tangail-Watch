@@ -77,38 +77,78 @@ export const changePasswordSchema = z
     path: ['confirmPassword'],
   });
 
-const reportBaseSchema = z
+const optionalObjectId = z.preprocess(blankToUndefined, objectId.optional().nullable());
+
+// Drafts may contain partial data; full details are only required when a
+// report is actually submitted for moderation.
+const reportBaseSchema = z.object({
+  title: z.string().trim().max(160).optional().default(''),
+  description: z.string().trim().max(8000).optional().default(''),
+  category: optionalObjectId.optional().default(null),
+  subcategory: optionalObjectId.optional().default(null),
+  district: z.string().trim().max(100).optional().default('Tangail'),
+  upazila: z.string().trim().max(120).optional().default(''),
+  unionOrWard: z.string().trim().max(160).optional().default(''),
+  locality: z.string().trim().max(200).optional().default(''),
+  latitude: numberFromForm.optional().refine((v) => v === undefined || (v >= -90 && v <= 90), 'Invalid latitude'),
+  longitude: numberFromForm.optional().refine((v) => v === undefined || (v >= -180 && v <= 180), 'Invalid longitude'),
+  dateObserved: z.preprocess(
+    (v) => (v ? new Date(v) : undefined),
+    z.date({ invalid_type_error: 'Invalid date observed' }).optional(),
+  ),
+  priority: z.enum(PRIORITIES).optional().default('medium'),
+  visibility: z.enum(VISIBILITY).optional().default('public'),
+  isSensitive: boolFromForm.optional().default(false),
+  additionalInfo: z.string().trim().max(3000).optional().default(''),
+  draft: boolFromForm.optional().default(false),
+});
+
+const validateSubmission = (data, ctx) => {
+  const issue = (path, message) =>
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+
+  if (data.isSensitive && data.visibility === 'public') {
+    issue('visibility', 'Sensitive reports must use restricted or private visibility');
+  }
+  if (data.draft) return;
+
+  if (!data.title || data.title.trim().length < 8) issue('title', 'Title must be at least 8 characters');
+  if (!data.description || data.description.trim().length < 20) issue('description', 'Description must be at least 20 characters');
+  if (!data.category) issue('category', 'Choose a category');
+  if (!data.dateObserved || Number.isNaN(data.dateObserved.getTime())) issue('dateObserved', 'Invalid date observed');
+  if (!data.upazila || !data.upazila.trim()) issue('upazila', 'Choose an upazila');
+};
+
+export const createReportSchema = reportBaseSchema.superRefine(validateSubmission);
+
+export const updateReportSchema = reportBaseSchema.partial().omit({ draft: true });
+
+/** Partial updates for a saved draft — no defaults are injected. */
+export const updateDraftSchema = z
   .object({
-    title: z.string().trim().min(8).max(160),
-    description: z.string().trim().min(20).max(8000),
-    category: objectId,
-    subcategory: objectId.optional().nullable(),
-    district: z.string().trim().max(100).optional().default('Tangail'),
-    upazila: z.string().trim().max(120).optional().default(''),
-    unionOrWard: z.string().trim().max(160).optional().default(''),
-    locality: z.string().trim().max(200).optional().default(''),
+    title: z.string().trim().max(160).optional(),
+    description: z.string().trim().max(8000).optional(),
+    category: optionalObjectId.optional(),
+    subcategory: optionalObjectId.optional(),
+    district: z.string().trim().max(100).optional(),
+    upazila: z.string().trim().max(120).optional(),
+    unionOrWard: z.string().trim().max(160).optional(),
+    locality: z.string().trim().max(200).optional(),
     latitude: numberFromForm.optional().refine((v) => v === undefined || (v >= -90 && v <= 90), 'Invalid latitude'),
     longitude: numberFromForm.optional().refine((v) => v === undefined || (v >= -180 && v <= 180), 'Invalid longitude'),
     dateObserved: z.preprocess(
       (v) => (v ? new Date(v) : undefined),
-      z.date({ invalid_type_error: 'Invalid date observed' }),
+      z.date({ invalid_type_error: 'Invalid date observed' }).optional(),
     ),
-    priority: z.enum(PRIORITIES).optional().default('medium'),
-    visibility: z.enum(VISIBILITY).optional().default('public'),
-    isSensitive: boolFromForm.optional().default(false),
-    additionalInfo: z.string().trim().max(3000).optional().default(''),
-    draft: boolFromForm.optional().default(false),
-  });
-
-export const createReportSchema = reportBaseSchema.refine(
-  (data) => !(data.isSensitive && data.visibility === 'public'),
-  {
+    priority: z.enum(PRIORITIES).optional(),
+    visibility: z.enum(VISIBILITY).optional(),
+    isSensitive: boolFromForm.optional(),
+    additionalInfo: z.string().trim().max(3000).optional(),
+  })
+  .refine((data) => !(data.isSensitive && data.visibility === 'public'), {
     message: 'Sensitive reports must use restricted or private visibility',
     path: ['visibility'],
-  },
-);
-
-export const updateReportSchema = reportBaseSchema.partial().omit({ draft: true });
+  });
 
 export const categorySchema = z.object({
   name: z.string().trim().min(2).max(100),

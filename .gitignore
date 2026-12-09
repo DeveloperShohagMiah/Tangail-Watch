@@ -17,6 +17,9 @@ build/
 .vite/
 client/dist/
 
+# Vercel
+.vercel/
+
 # Logs
 logs/
 *.log

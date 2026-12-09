@@ -44,6 +44,14 @@ export const reportsApi = api.injectEndpoints({
         { type: 'AdminReport', id: arg.id },
       ],
     }),
+    updateDraft: builder.mutation({
+      query: ({ id, formData }) => ({ url: `/reports/${id}/draft`, method: 'PATCH', body: formData }),
+      invalidatesTags: ['MyReports', { type: 'Report', id: 'LIST' }],
+    }),
+    submitDraft: builder.mutation({
+      query: ({ id, payload }) => ({ url: `/reports/${id}/submit`, method: 'POST', body: payload }),
+      invalidatesTags: ['Report', 'MyReports', 'Stats'],
+    }),
     deleteReport: builder.mutation({
       query: (id) => ({ url: `/reports/${id}`, method: 'DELETE' }),
       invalidatesTags: ['Report', 'MyReports', 'Stats'],
@@ -61,6 +69,8 @@ export const {
   useGetNearbyReportsQuery,
   useCreateReportMutation,
   useUpdateReportMutation,
+  useUpdateDraftMutation,
+  useSubmitDraftMutation,
   useDeleteReportMutation,
   useReportAbuseMutation,
 } = reportsApi;

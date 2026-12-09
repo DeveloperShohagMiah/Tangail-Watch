@@ -42,7 +42,10 @@ export default function AppRoutes() {
           <Route path="reports" element={<ReportsPage />} />
           <Route path="reports/:id" element={<ReportDetailsPage />} />
           <Route path="map" element={<MapPage />} />
-          <Route path="report-issue" element={<ReportIssuePage />} />
+          <Route
+            path="report-issue"
+            element={<ProtectedRoute><ReportIssuePage /></ProtectedRoute>}
+          />
           <Route path="about" element={<AboutPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />

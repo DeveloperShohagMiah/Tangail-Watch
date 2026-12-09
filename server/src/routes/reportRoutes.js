@@ -8,8 +8,10 @@ import {
   deleteReport,
   reportAbuse,
   nearbyReports,
+  updateDraft,
+  submitDraft,
 } from '../controllers/reportController.js';
-import { createReportSchema, updateReportSchema, abuseSchema } from '../validators/schemas.js';
+import { createReportSchema, updateReportSchema, updateDraftSchema, abuseSchema } from '../validators/schemas.js';
 import { validate } from '../middlewares/validate.js';
 import { protect, optionalAuth } from '../middlewares/auth.js';
 import { uploadImages } from '../middlewares/upload.js';
@@ -24,6 +26,8 @@ router.post('/', protect, submitLimiter, uploadImages, validate(createReportSche
 
 router.get('/:id', optionalAuth, getReport);
 router.patch('/:id', protect, uploadImages, validate(updateReportSchema), updateReport);
+router.patch('/:id/draft', protect, uploadImages, validate(updateDraftSchema), updateDraft);
+router.post('/:id/submit', protect, uploadImages, submitDraft);
 router.delete('/:id', protect, deleteReport);
 router.post('/:id/abuse', protect, submitLimiter, validate(abuseSchema), reportAbuse);
 
