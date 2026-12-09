@@ -134,7 +134,7 @@ export default function HomePage() {
         <div className="container-page relative z-10 flex flex-1 flex-col py-10 lg:py-30">
           <div className="grid flex-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div className="text-center lg:text-left">
-              <p className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-emerald-200/90">
+              <p className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-emerald-200/90 sm:mb-6">
                 <MapPin className="h-4 w-4" /> {t('Tangail, Bangladesh')}
               </p>
 
@@ -142,20 +142,20 @@ export default function HomePage() {
                 initial="hidden"
                 animate="visible"
                 variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } }}
-                className="text-[clamp(2.75rem,6.8vw,5.50rem)] font-bold leading-[0.99] tracking-[-0.045em] text-white"
+                className="text-[2.25rem] font-bold leading-[1.05] tracking-[-0.045em] text-white sm:text-[clamp(2.75rem,6.8vw,5.50rem)] sm:leading-[0.99]"
               >
                 <motion.span variants={wordVariants} className="block">{headline}</motion.span>
                 <motion.span variants={wordVariants} className="block">
-                  <span className="text-primary">{improveAccent}</span>{' '}
-                  <span>{improveRest.join(' ')}</span>
+                  <span className="block text-primary sm:inline">{improveAccent}</span>{' '}
+                  <span className="block sm:inline">{improveRest.join(' ')}</span>
                 </motion.span>
               </motion.h1>
 
-              <p className="mx-auto mt-7 max-w-lg text-pretty text-base leading-[1.8] text-white/65 sm:text-lg lg:mx-0">
+              <p className="mx-auto mt-5 max-w-lg text-pretty text-base leading-[1.8] text-white/65 sm:mt-7 sm:text-lg lg:mx-0">
                 {t('Help make Tangail safer, cleaner and better. Report local issues, track progress, and keep your community informed — all in one place.')}
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-4 sm:mt-9 lg:justify-start">
                 <Button asChild className="group h-14 rounded-full bg-primary pl-7 pr-2 text-[15px] font-semibold text-white shadow-[0_20px_45px_-15px_rgba(57,211,83,0.65)] hover:bg-primary/90">
                   <Link to="/report-issue">
                     {t('Report an issue')}

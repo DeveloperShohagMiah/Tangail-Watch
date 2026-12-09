@@ -61,9 +61,9 @@ export function Footer() {
 
   return (
     <footer className="border-t border-white/10 bg-deep text-white">
-      <div className="container-page py-16 lg:py-24">
+      <div className="container-page py-12 sm:py-16 lg:py-24">
         {/* Call to action */}
-        <div className="flex flex-col gap-10 border-b border-white/10 pb-16 lg:flex-row lg:items-end lg:justify-between lg:pb-20">
+        <div className="flex flex-col gap-8 border-b border-white/10 pb-12 sm:gap-10 lg:flex-row lg:items-end lg:justify-between lg:pb-20">
           <div className="max-w-2xl">
             <h2 className="text-balance text-4xl font-medium leading-[1.04] tracking-[-0.04em] sm:text-5xl lg:text-6xl">{t('Notice something that needs attention?')}</h2>
             <p className="mt-5 max-w-md text-pretty text-base leading-relaxed text-white/65 sm:text-lg">{t('A two-minute report can make a real difference for your neighbours.')}</p>
@@ -77,8 +77,8 @@ export function Footer() {
         </div>
 
         {/* Brand + links */}
-        <div className="grid gap-12 py-14 md:grid-cols-[1.6fr_1fr_1fr_1fr] lg:py-16">
-          <div className="space-y-6">
+        <div className="grid gap-10 py-12 sm:grid-cols-2 sm:gap-12 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:py-16">
+          <div className="space-y-6 sm:col-span-2 lg:col-span-1">
             <Logo light />
             <p className="max-w-xs text-sm leading-relaxed text-white/65">
               {t('An independent, community-powered platform to report and track local issues in Tangail, Bangladesh.')}
@@ -107,13 +107,13 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="flex flex-col gap-4 border-t border-white/10 pt-7 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="flex flex-col gap-6 border-t border-white/10 pt-7 text-sm text-white/55 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-4">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
             <p>© {YEAR} Tangail Watch. {t('Built for the community.')}</p>
             {isStaff && (
               <Link
                 to="/admin"
-                className="focus-ring group inline-flex items-center gap-2 rounded font-medium text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
+                className="focus-ring group inline-flex w-fit items-center gap-2 rounded font-medium text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
               >
                 <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
                 {t('Admin console')}
@@ -121,21 +121,21 @@ export function Footer() {
               </Link>
             )}
           </div>
-          <p className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
+          <p className="flex items-start gap-2 leading-relaxed sm:items-center">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300 sm:mt-0" aria-hidden />
             {t('Independent · Not an emergency service')}
           </p>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="focus-ring inline-flex items-center gap-2.5 self-start rounded font-medium text-white/80 transition-colors hover:text-white sm:self-auto"
+            className="focus-ring inline-flex items-center gap-3 self-start rounded font-medium text-white/80 transition-colors hover:text-white sm:gap-2.5 sm:self-auto"
           >
             {t('Back to top')}
-            <span className="grid h-8 w-8 place-items-center rounded-full border border-white/20"><ArrowUp className="h-3.5 w-3.5" aria-hidden /></span>
+            <span className="grid h-9 w-9 place-items-center rounded-full border border-white/20 sm:h-8 sm:w-8"><ArrowUp className="h-3.5 w-3.5" aria-hidden /></span>
           </button>
         </div>
 
-        <div className="mt-6 flex flex-col gap-2 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-7 flex flex-col gap-2 text-xs text-white/40 sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-1.5">
             {t('Made with')}<Heart className="h-3 w-3 fill-rose-400 text-rose-400" aria-hidden />{t('for a better Tangail.')}
           </p>

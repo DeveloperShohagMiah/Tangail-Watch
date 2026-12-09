@@ -127,7 +127,7 @@ export function Navbar() {
       <div className={cn('container-page flex items-center justify-between gap-6 transition-[height] duration-300', scrolled ? 'h-16' : 'h-[4.5rem]')}>
         <Logo />
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label={t("Main navigation")}>
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={t("Main navigation")}>
           {links.map((link) => (
             <NavLink key={link.to} to={link.to} end={link.end} className={navClass}>
               {({ isActive }) => (
@@ -146,7 +146,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <LanguageToggle />
           {isAuthenticated ? (
             <>
@@ -166,7 +166,7 @@ export function Navbar() {
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" size="icon" className="rounded-full border-border/60 bg-card/70 md:hidden" aria-label={t("Open menu")}>
+            <Button variant="outline" size="icon" className="rounded-full border-border/60 bg-card/70 lg:hidden" aria-label={t("Open menu")}>
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
